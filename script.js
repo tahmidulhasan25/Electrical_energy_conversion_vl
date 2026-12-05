@@ -1548,3 +1548,15 @@ document.addEventListener('input', function (e) {
 document.addEventListener('change', function (e) {
   if (e.target && e.target.id === 'dl1026-conn-select') updateDl1026aTelemetry();
 });
+
+function vfEnsureL2L3Supply(nodeVoltages) {
+if (!nodeVoltages || typeof nodeVoltages !== "object") return nodeVoltages;
+const hasL1 = Object.keys(nodeVoltages).some((k) => /l1/i.test(k) && Math.abs(nodeVoltages[k]) > 1);
+if (hasL1) {
+for (const k of Object.keys(nodeVoltages)) {
+  if (/l2/i.test(k) && (!nodeVoltages[k] || Math.abs(nodeVoltages[k]) < 1)) nodeVoltages[k] = 230;
+  if (/l3/i.test(k) && (!nodeVoltages[k] || Math.abs(nodeVoltages[k]) < 1)) nodeVoltages[k] = 230;
+}
+}
+return nodeVoltages;
+}
