@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DL 30103 — De Lorenzo Transformer</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/dl30103-panel.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">EECVL — WINDOWS DESKTOP</div>
+    <nav class="nav">
+      <a href="dl30103.html" class="active">DL 30103 Transformer</a>
+    </nav>
+  </header>
+  <main class="page">
+    <div class="dl30103-wrap">
+      <div class="dl30103-card" id="dl30103-panel">
+        <div class="dl30103-ce-side">CE</div>
+        <div class="dl30103-grid">
+          <div class="dl30103-col-left">
+            <div class="dl30103-node"><button type="button" class="dl30103-socket" data-pin="1.1"></button><div class="dl30103-labels"><span class="dl30103-volt">380V</span><span class="dl30103-code">1.1</span></div></div>
+            <div class="dl30103-turns">n''<sub>1</sub> = 303</div>
+            <div class="dl30103-node"><button type="button" class="dl30103-socket" data-pin="1.3"></button><div class="dl30103-labels"><span class="dl30103-volt">220V</span><span class="dl30103-code">1.3</span></div></div>
+            <div class="dl30103-turns">n'<sub>1</sub> = 176</div>
+            <div class="dl30103-node"><button type="button" class="dl30103-socket" data-pin="1.4"></button><div class="dl30103-labels"><span class="dl30103-volt">127V</span><span class="dl30103-code">1.4</span></div></div>
+            <div class="dl30103-turns">n<sub>1</sub> = 240</div>
+            <div class="dl30103-node"><button type="button" class="dl30103-socket" data-pin="1.2"></button><div class="dl30103-labels"><span class="dl30103-volt">0V</span><span class="dl30103-code">1.2</span></div></div>
+          </div>
+          <div class="dl30103-col-mid">
+            <div class="dl30103-winding-box">
+              <div class="dl30103-node"><button type="button" class="dl30103-socket" data-pin="2.1"></button><div class="dl30103-labels"><span class="dl30103-volt">110V</span><span class="dl30103-code">2.1</span></div></div>
+              <div class="dl30103-turns">n<sub>2</sub> = 218</div>
+              <div class="dl30103-node"><button type="button" class="dl30103-socket" data-pin="2.2"></button><div class="dl30103-labels"><span class="dl30103-volt">0V</span><span class="dl30103-code">2.2</span></div></div>
+            </div>
+            <div class="dl30103-winding-box">
+              <div class="dl30103-node"><button type="button" class="dl30103-socket" data-pin="3.1"></button><div class="dl30103-labels"><span class="dl30103-volt">110V</span><span class="dl30103-code">3.1</span></div></div>
+              <div class="dl30103-turns">n<sub>3</sub> = 218</div>
+              <div class="dl30103-node"><button type="button" class="dl30103-socket" data-pin="3.2"></button><div class="dl30103-labels"><span class="dl30103-volt">0V</span><span class="dl30103-code">3.2</span></div></div>
+            </div>
+          </div>
+          <div class="dl30103-col-right">
+            <div class="dl30103-brand-box"><div class="dl30103-model">DL 30103</div><div class="dl30103-maker">DE LORENZO</div></div>
+            <div class="dl30103-italy">made in Italy</div>
+            <div class="dl30103-va">300VA</div>
+            <div class="dl30103-specs"><div>TRANSFORMER</div><div>220V/2x110V</div><div style="margin-top:6px;">AUTOTRANSFORMER</div><div>127 - 380V</div></div>
+            <div>
+              <div class="dl30103-pe-row"><span class="dl30103-pe-label">PE</span><button type="button" class="dl30103-socket pe" data-pin="PE"></button></div>
+              <div class="dl30103-earth">&#9146;</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script>
+    document.querySelectorAll(".dl30103-socket").forEach((b) => b.addEventListener("click", () => b.classList.toggle("selected")));
+  </script>
+</body>
+</html>

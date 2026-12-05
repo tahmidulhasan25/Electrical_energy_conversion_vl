@@ -1,0 +1,24 @@
+{
+  "name": "eecvl-windows",
+  "version": "1.0.0",
+  "description": "EECVL — Electrical Energy Conversion Virtual Lab (SB-705 & DL 30103) Windows Desktop App",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build-win": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "^32.2.7",
+    "electron-builder": "^25.1.0"
+  },
+  "build": {
+    "appId": "com.eecvl.sb705.dl30103",
+    "productName": "EECVL Lab Simulator",
+    "win": {
+      "target": "nsis"
+    }
+  },
+  "allowScripts": {
+    "electron@32.2.7": true
+  }
+}

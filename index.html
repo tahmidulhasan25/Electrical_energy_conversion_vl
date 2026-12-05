@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Electrical Energy Conversion Lab Simulator (SB-705)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Orbitron:wght@600;700;900&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-toolbar">
+    <div class="toolbar-left">
+      <span class="badge-pro">SB-705 + DE LORENZO</span>
+      <h1 id="ui-title">Electrical Energy Conversion Lab Simulator</h1>
+    </div>
+
+    <div class="toolbar-controls">
+      <label for="preset-select" id="ui-preset-lbl" class="preset-label">Experiment Preset:</label>
+      <select id="preset-select" class="toolbar-select">
+        <option value="none">-- Manual Wiring / Custom Circuit --</option>
+        <option value="oc_test">1. Transformer Open-Circuit Test (DL 30103)</option>
+        <option value="sc_test">2. Transformer Short-Circuit Test (DL 30103)</option>
+        <option value="volt_reg">3. Transformer Voltage Regulation / Load Test (DL 30103)</option>
+        <option value="open_delta">4. 3-Phase Open-Delta (V-V) Connection (DL 30100)</option>
+        <option value="dl30100_yy">5. 3-Phase Star-Star (Y-Y) Transformer (DL 30100)</option>
+        <option value="dl30103_auto">6. Autotransformer 220V to 380V Step-Up (DL 30103)</option>
+        <option value="ac_var_load">7. AC Variable Supply + R/L Load Bank</option>
+        <option value="dc_var_load">8. DC Variable Supply + Resistive Load Bank</option>
+        <option value="sync_check">9. Synchronizing Lamp Check</option>
+        <option value="winding_test">10. Transformer Winding Test (DL 30103)</option>
+              <option value="exp_1_winding_res">Winding Resistances (1-Ph Transformer)</option>
+        <option value="exp_2_3_oc_sc">OC & SC Tests (1-Ph Transformer)</option>
+        <option value="exp_4_load_vr">Load & Voltage Regulation (R, L, C)</option>
+        <option value="exp_5_3ph_conn">3-Ph Connections, Polarity & Turns Ratio</option>
+        <option value="exp_6_open_delta">Open-Delta (V–V) & De-rating (3-Ph Bank)</option>
+        <option value="exp_7_sync_gen">3-Ph Synchronous Generator Load & VR</option>
+        <option value="exp_8_sync_motor">3-Ph Synchronous Motor V & Inverted-V Curves</option>
+      </select>
+
+      <div class="wire-color-picker">
+        <span id="ui-wire-lbl">Wire:</span>
+        <button type="button" class="color-dot active" data-color="#ef4444" style="background:#ef4444" title="Red"></button>
+        <button type="button" class="color-dot" data-color="#eab308" style="background:#eab308" title="Yellow"></button>
+        <button type="button" class="color-dot" data-color="#3b82f6" style="background:#3b82f6" title="Blue"></button>
+        <button type="button" class="color-dot" data-color="#1e293b" style="background:#1e293b" title="Black"></button>
+        <button type="button" class="color-dot" data-color="#22c55e" style="background:#22c55e" title="Green"></button>
+      </div>
+
+      <button type="button" id="btn-clear-wires" class="btn-tool btn-danger">Clear Wires</button>
+      <button type="button" id="btn-eq-circuit" class="btn-tool btn-accent">Equivalent Circuit</button>
+      <button type="button" id="btn-side-panel" class="btn-tool btn-accent" onclick="var d=document.getElementById(\'side-exp-drawer\');if(d){d.classList.remove(\'hidden\');d.style.display=\'\';}">Side Options</button>
+      <button type="button" id="btn-multimeter" class="btn-tool btn-accent">Multimeter</button>
+      <button type="button" id="btn-scope" class="btn-tool btn-accent">Oscilloscope & Phasor</button>
+      <a href="switchgear-sb-p902.html" class="btn-tool btn-accent" style="text-decoration:none">SB-P902</a><a href="automation.html" class="btn-tool btn-accent" style="text-decoration:none">Automation</a><a href="high-voltage.html" class="btn-tool btn-accent" style="text-decoration:none">High Voltage</a><button type="button" id="btn-lang" class="btn-tool">EN / বাংলা</button>
+    </div>
+  </header>
+
+  <div class="status-bar">
+    <span id="status-text">Click any banana jack terminal to connect patch cords manually, or select an Experiment Preset.</span>
+    <div class="status-right">
+      <span id="test-telemetry" class="telemetry-pill">MODE: MANUAL / IDLE</span>
+      <span id="power-badge" class="power-badge off">MAIN POWER: OFF</span>
+    </div>
+  </div>
+
+  <main class="lab-workbench">
+    <div id="bench-wrapper" class="bench-canvas-wrapper">
+      <svg id="wire-layer" class="wire-layer"></svg>
+
+      <!-- 1. SB-705 MAIN TRAINER CABINET -->
+      <section class="sb705-cabinet">
+        <div class="sb705-inner-bezel">
+          <div class="sb705-header-bar">
+            <div class="sb-logo">SB<span class="sb-logo-sub">705</span></div>
+            <div class="sb705-main-title">ELECTRICAL ENERGY CONVERSION</div>
+            <div class="sb705-model">SB-705</div>
+          </div>
+
+          <!-- TOP ROW MODULES -->
+          <div class="sb705-row-top">
+            <!-- POWER UNIT -->
+            <div class="panel-module power-unit-mod">
+              <div class="mod-header">POWER UNIT</div>
+              <div class="power-unit-body">
+                <div class="pu-col-lamps">
+                  <div id="lamp-pu-green" class="pilot-lamp green on" title="Control Ready"></div>
+                  <div id="lamp-pu-red" class="pilot-lamp red" title="Main Contactor Energized"></div>
+                  <div id="lamp-pu-amber" class="pilot-lamp amber" title="Emergency Stop / Fault"></div>
+                  <div id="key-switch" class="key-switch" title="Key Switch">
+                    <div class="key-slot"></div>
+                  </div>
+                  <span class="tiny-lbl">KEY</span>
+                </div>
+
+                <div class="pu-col-mcb">
+                  <span class="tiny-lbl">MCB</span>
+                  <div id="main-mcb" class="mcb-3pole" title="Main 3-Pole MCB">
+                    <div class="mcb-toggle"></div>
+                    <div class="mcb-toggle"></div>
+                    <div class="mcb-toggle"></div>
+                    <div class="mcb-bar"></div>
+                  </div>
+                </div>
+
+                <div class="pu-col-contactor">
+                  <div class="contactor-box">
+                    <div class="contactor-window"></div>
+                    <span>K1</span>
+                  </div>
+                  <span class="tiny-lbl">CONTACTOR</span>
+                </div>
+
+                <div class="pu-col-timer">
+                  <div class="mini-lcd">50.0Hz</div>
+                  <span class="tiny-lbl">GRID</span>
+                </div>
+
+                <div class="pu-col-buttons">
+                  <div class="btn-row">
+                    <button type="button" id="btn-pu-on" class="push-btn green-sm" title="Power ON">I</button>
+                    <button type="button" id="btn-pu-off" class="push-btn red-sm" title="Power OFF">O</button>
+                  </div>
+                  <button type="button" id="btn-estop" class="estop-btn" title="Emergency Stop">STOP</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- AC VOLTMETER -->
+            <div class="panel-module meter-mod">
+              <div class="mod-header">AC VOLTMETER</div>
+              <div class="digital-meter-bezel">
+                <div class="meter-brand">TRMS DIGITAL</div>
+                <div id="disp-ac-volt" class="led-screen">000.0</div>
+                <div class="meter-unit">VAC</div>
+              </div>
+              <div class="meter-jacks">
+                <div class="jack-wrap">
+                  <div class="jack red" data-id="acv_hi" data-label="AC Voltmeter (+)"></div>
+                  <span>V+</span>
+                </div>
+                <div class="jack-wrap">
+                  <div class="jack black" data-id="acv_lo" data-label="AC Voltmeter (COM)"></div>
+                  <span>COM</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- AC AMMETER -->
+            <div class="panel-module meter-mod">
+              <div class="mod-header">AC AMMETER</div>
+              <div class="digital-meter-bezel">
+                <div class="meter-brand">TRMS DIGITAL</div>
+                <div id="disp-ac-amp" class="led-screen">00.00</div>
+                <div class="meter-unit">AAC</div>
+              </div>
+              <div class="meter-jacks">
+                <div class="jack-wrap">
+                  <div class="jack red" data-id="aca_hi" data-label="AC Ammeter IN"></div>
+                  <span>IN</span>
+                </div>
+                <div class="jack-wrap">
+                  <div class="jack black" data-id="aca_lo" data-label="AC Ammeter OUT"></div>
+                  <span>OUT</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- DC VOLTMETER -->
+            <div class="panel-module meter-mod">
+              <div class="mod-header">DC VOLTMETER</div>
+              <div class="digital-meter-bezel">
+                <div class="meter-brand">DIGITAL DC</div>
+                <div id="disp-dc-volt" class="led-screen">000.0</div>
+                <div class="meter-unit">VDC</div>
+              </div>
+              <div class="meter-jacks">
+                <div class="jack-wrap">
+                  <div class="jack red" data-id="dcv_hi" data-label="DC Voltmeter (+)"></div>
+                  <span>+</span>
+                </div>
+                <div class="jack-wrap">
+                  <div class="jack black" data-id="dcv_lo" data-label="DC Voltmeter (-)"></div>
+                  <span>-</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- DC AMMETER -->
+            <div class="panel-module meter-mod">
+              <div class="mod-header">DC AMMETER</div>
+              <div class="digital-meter-bezel">
+                <div class="meter-brand">DIGITAL DC</div>
+                <div id="disp-dc-amp" class="led-screen">00.00</div>
+                <div class="meter-unit">ADC</div>
+              </div>
+              <div class="meter-jacks">
+                <div class="jack-wrap">
+                  <div class="jack red" data-id="dca_hi" data-label="DC Ammeter IN"></div>
+                  <span>IN</span>
+                </div>
+                <div class="jack-wrap">
+                  <div class="jack black" data-id="dca_lo" data-label="DC Ammeter OUT"></div>
+                  <span>OUT</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 1-PH WATTMETER -->
+            <div class="panel-module watt1-mod">
+              <div class="mod-header">1-PH WATTMETER</div>
+              <div class="watt1-body">
+                <div class="watt-side-jacks">
+                  <div class="jack red" data-id="w1_i_in" data-label="1-Ph Wattmeter I-IN"></div>
+                  <span class="vert-txt">I-IN</span>
+                  <div class="jack red" data-id="w1_i_out" data-label="1-Ph Wattmeter I-OUT"></div>
+                  <span class="vert-txt">I-OUT</span>
+                </div>
+                <div class="watt1-screen-box">
+                  <div id="disp-watt-1p" class="led-screen small">0000</div>
+                  <div class="meter-unit">WATTS</div>
+                  <div class="watt-bot-jacks">
+                    <div class="jack-wrap">
+                      <div class="jack red" data-id="w1_v_in" data-label="1-Ph Wattmeter V+"></div>
+                      <span>V+</span>
+                    </div>
+                    <div class="jack-wrap">
+                      <div class="jack black" data-id="w1_v_com" data-label="1-Ph Wattmeter COM"></div>
+                      <span>COM</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3-PH POWER ANALYZER -->
+            <div class="panel-module watt3-mod">
+              <div class="mod-header">3-PH POWER ANALYZER</div>
+              <div class="watt3-body">
+                <div class="watt3-col">
+                  <div class="jack-wrap"><div class="jack red" data-id="w3_ia1" data-label="3-Ph Ia IN"></div><span>Ia1</span></div>
+                  <div class="jack-wrap"><div class="jack red" data-id="w3_ia2" data-label="3-Ph Ia OUT"></div><span>Ia2</span></div>
+                  <div class="jack-wrap"><div class="jack yellow" data-id="w3_ib1" data-label="3-Ph Ib IN"></div><span>Ib1</span></div>
+                  <div class="jack-wrap"><div class="jack yellow" data-id="w3_ib2" data-label="3-Ph Ib OUT"></div><span>Ib2</span></div>
+                </div>
+
+                <div class="watt3-multi-display">
+                  <div class="w3-row"><span>P:</span><span id="disp-w3-p">0000</span><span>W</span></div>
+                  <div class="w3-row"><span>Q:</span><span id="disp-w3-q">0000</span><span>VAR</span></div>
+                  <div class="w3-row"><span>S:</span><span id="disp-w3-s">0000</span><span>VA</span></div>
+                  <div class="w3-row"><span>PF:</span><span id="disp-w3-pf">1.00</span><span></span></div>
+                </div>
+
+                <div class="watt3-col">
+                  <div class="jack-wrap"><div class="jack blue" data-id="w3_ic1" data-label="3-Ph Ic IN"></div><span>Ic1</span></div>
+                  <div class="jack-wrap"><div class="jack blue" data-id="w3_ic2" data-label="3-Ph Ic OUT"></div><span>Ic2</span></div>
+                  <div class="jack-wrap"><div class="jack red" data-id="w3_v1" data-label="3-Ph V1 (L1)"></div><span>V1</span></div>
+                  <div class="jack-wrap"><div class="jack yellow" data-id="w3_v2" data-label="3-Ph V2 (L2)"></div><span>V2</span></div>
+                </div>
+              </div>
+              <div class="watt3-bottom-jacks">
+                <div class="jack-wrap"><div class="jack blue" data-id="w3_v3" data-label="3-Ph V3 (L3)"></div><span>V3</span></div>
+                <div class="jack-wrap"><div class="jack black" data-id="w3_vn" data-label="3-Ph VN (N)"></div><span>VN</span></div>
+              </div>
+            </div>
+
+            <!-- FUSES -->
+            <div class="panel-module fuse-mod">
+              <div class="mod-header">FUSES</div>
+              <div class="fuse-grid">
+                <div class="fuse-item">
+                  <div class="jack red" data-id="f1_in" data-label="Fuse F1 IN"></div>
+                  <div class="fuse-cap" title="F1"></div>
+                  <div class="jack red" data-id="f1_out" data-label="Fuse F1 OUT"></div>
+                </div>
+                <div class="fuse-item">
+                  <div class="jack yellow" data-id="f2_in" data-label="Fuse F2 IN"></div>
+                  <div class="fuse-cap" title="F2"></div>
+                  <div class="jack yellow" data-id="f2_out" data-label="Fuse F2 OUT"></div>
+                </div>
+                <div class="fuse-item">
+                  <div class="jack blue" data-id="f3_in" data-label="Fuse F3 IN"></div>
+                  <div class="fuse-cap" title="F3"></div>
+                  <div class="jack blue" data-id="f3_out" data-label="Fuse F3 OUT"></div>
+                </div>
+                <div class="fuse-item">
+                  <div class="jack black" data-id="f4_in" data-label="Fuse F4 IN"></div>
+                  <div class="fuse-cap" title="F4"></div>
+                  <div class="jack black" data-id="f4_out" data-label="Fuse F4 OUT"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LOWER SECTION OF SB-705 -->
+          <div class="sb705-row-lower">
+            <!-- LEFT: AC & DC POWER SUPPLIES -->
+            <div class="lower-left-supplies">
+              <!-- AC POWER SUPPLY -->
+              <div class="panel-module ac-supply-mod">
+                <div class="mod-header">AC POWER SUPPLY (3-PH / 1-PH 50Hz)</div>
+                <div class="ac-supply-body">
+                  <div class="sub-box variac-box">
+                    <div class="sub-title">VARIABLE 3-PH<br>0-240V / 0-415V</div>
+                    <div class="variac-dial-container">
+                      <div class="dial-scale">
+                        <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+                      </div>
+                      <div id="knob-ac-var" class="rotary-knob" data-value="0" title="Drag up/down or scroll to adjust AC Variac">
+                        <div class="knob-pointer"></div>
+                        <div class="knob-cap"></div>
+                      </div>
+                      <div id="readout-ac-var" class="knob-readout">0V / 0V</div>
+                    </div>
+                  </div>
+
+                  <div class="terminal-strip">
+                    <div class="term-pair"><div class="jack red" data-id="ac_var_l1" data-label="AC Variac L1"></div><span>L1</span></div>
+                    <div class="term-pair"><div class="jack yellow" data-id="ac_var_l2" data-label="AC Variac L2"></div><span>L2</span></div>
+                    <div class="term-pair"><div class="jack blue" data-id="ac_var_l3" data-label="AC Variac L3"></div><span>L3</span></div>
+                    <div class="term-pair"><div class="jack black" data-id="ac_var_n" data-label="AC Variac Neutral (N)"></div><span>N</span></div>
+                  </div>
+
+                  <div class="sub-box fixed-ac-box">
+                    <div class="sub-title">FIXED AC<br>240V / 415V</div>
+                    <div class="terminal-strip">
+                      <div class="term-pair"><div class="jack red" data-id="ac_fix_l1" data-label="Fixed AC L1 (240V)"></div><span>L1</span></div>
+                      <div class="term-pair"><div class="jack yellow" data-id="ac_fix_l2" data-label="Fixed AC L2"></div><span>L2</span></div>
+                      <div class="term-pair"><div class="jack blue" data-id="ac_fix_l3" data-label="Fixed AC L3"></div><span>L3</span></div>
+                      <div class="term-pair"><div class="jack black" data-id="ac_fix_n" data-label="Fixed AC Neutral (N)"></div><span>N</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- DC POWER SUPPLY -->
+              <div class="panel-module dc-supply-mod">
+                <div class="mod-header">DC POWER SUPPLY</div>
+                <div class="dc-supply-body">
+                  <div class="sub-box dc-fixed-box">
+                    <div class="sub-title">FIXED<br>240V DC</div>
+                    <div class="terminal-strip">
+                      <div class="term-pair"><div class="jack red" data-id="dc_fix_p" data-label="Fixed DC (+240V)"></div><span>+</span></div>
+                      <div class="term-pair"><div class="jack black" data-id="dc_fix_n" data-label="Fixed DC (-)"></div><span>-</span></div>
+                    </div>
+                  </div>
+
+                  <div class="sub-box dc-var-box">
+                    <div class="sub-title">VARIABLE DC (0-240V)</div>
+                    <div class="dc-var-inner">
+                      <div class="variac-dial-container">
+                        <div id="knob-dc-var" class="rotary-knob" data-value="0" title="Drag up/down or scroll to adjust DC Supply">
+                          <div class="knob-pointer"></div>
+                          <div class="knob-cap"></div>
+                        </div>
+                        <div id="readout-dc-var" class="knob-readout">0V DC</div>
+                      </div>
+                      <div class="terminal-strip">
+                        <div class="term-pair"><div class="jack red" data-id="dc_var_p" data-label="Variable DC (+)"></div><span>+</span></div>
+                        <div class="term-pair"><div class="jack black" data-id="dc_var_n" data-label="Variable DC (-)"></div><span>-</span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT: MOTOR CONTROLS, SYNCHRONIZING & LOAD BANKS -->
+            <div class="lower-right-controls-loads">
+              <div class="right-upper-grid">
+                <!-- TACHO & DOL STARTER -->
+                <div class="tacho-dol-stack">
+                  <div class="panel-module tacho-mod">
+                    <div class="mod-header">TACHOMETER</div>
+                    <div id="disp-tacho" class="led-screen small">0000</div>
+                    <div class="tacho-sensor">
+                      <div class="sensor-port"></div>
+                      <span>RPM SENSOR</span>
+                    </div>
+                  </div>
+
+                  <div class="panel-module dol-mod">
+                    <div class="mod-header">DOL STARTER</div>
+                    <div class="dol-jacks">
+                      <div class="jack red" data-id="dol_in1" data-label="DOL IN 1"></div>
+                      <div class="jack yellow" data-id="dol_in2" data-label="DOL IN 2"></div>
+                      <div class="jack blue" data-id="dol_in3" data-label="DOL IN 3"></div>
+                    </div>
+                    <div class="dol-buttons">
+                      <button type="button" id="btn-dol-start" class="push-btn green-lg">START</button>
+                      <button type="button" id="btn-dol-stop" class="push-btn red-lg">STOP</button>
+                    </div>
+                    <div class="dol-jacks">
+                      <div class="jack red" data-id="dol_out1" data-label="DOL OUT 1"></div>
+                      <div class="jack yellow" data-id="dol_out2" data-label="DOL OUT 2"></div>
+                      <div class="jack blue" data-id="dol-out3" data-label="DOL OUT 3"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- MCB TP -->
+                <div class="panel-module mcbtp-mod">
+                  <div class="mod-header">MCB TP</div>
+                  <div class="mcbtp-body">
+                    <div class="mcbtp-col">
+                      <div class="jack red" data-id="mcbtp_in1" data-label="MCB TP IN 1"></div>
+                      <div class="jack yellow" data-id="mcbtp_in2" data-label="MCB TP IN 2"></div>
+                      <div class="jack blue" data-id="mcbtp_in3" data-label="MCB TP IN 3"></div>
+                    </div>
+                    <div class="mcbtp-switch-box">
+                      <div id="aux-mcb-tp" class="mcb-3pole" title="Toggle Auxiliary 3-Pole MCB">
+                        <div class="mcb-toggle"></div>
+                        <div class="mcb-toggle"></div>
+                        <div class="mcb-toggle"></div>
+                        <div class="mcb-bar"></div>
+                      </div>
+                      <span class="tiny-lbl">TP</span>
+                    </div>
+                    <div class="mcbtp-col">
+                      <div class="jack red" data-id="mcbtp_out1" data-label="MCB TP OUT 1"></div>
+                      <div class="jack yellow" data-id="mcbtp_out2" data-label="MCB TP OUT 2"></div>
+                      <div class="jack blue" data-id="mcbtp_out3" data-label="MCB TP OUT 3"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- SELECTOR SWITCHES -->
+                <div class="panel-module sel-sw-mod">
+                  <div class="mod-header">SELECTOR SWITCHES</div>
+                  <div class="sel-sw-grid">
+                    <div class="cam-unit">
+                      <div id="cam-sw-1" class="cam-knob" data-pos="0" title="Selector 1"></div>
+                      <div class="cam-jacks">
+                        <div class="jack red" data-id="sw1_a" data-label="Sw1 A"></div>
+                        <div class="jack red" data-id="sw1_b" data-label="Sw1 B"></div>
+                      </div>
+                    </div>
+                    <div class="cam-unit">
+                      <div id="cam-sw-2" class="cam-knob" data-pos="0" title="Selector 2"></div>
+                      <div class="cam-jacks">
+                        <div class="jack yellow" data-id="sw2_a" data-label="Sw2 A"></div>
+                        <div class="jack yellow" data-id="sw2_b" data-label="Sw2 B"></div>
+                      </div>
+                    </div>
+                    <div class="cam-unit">
+                      <div id="cam-sw-3" class="cam-knob" data-pos="0" title="Selector 3"></div>
+                      <div class="cam-jacks">
+                        <div class="jack blue" data-id="sw3_a" data-label="Sw3 A"></div>
+                        <div class="jack blue" data-id="sw3_b" data-label="Sw3 B"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- VOLTAGE SELECTOR -->
+                <div class="panel-module volt-sel-mod">
+                  <div class="mod-header">VOLTAGE SELECTOR</div>
+                  <div class="volt-sel-body">
+                    <div class="vs-dial-area">
+                      <div class="vs-labels">
+                        <span>OFF</span><span>RY</span><span>YB</span><span>BR</span><span>RN</span><span>YN</span><span>BN</span>
+                      </div>
+                      <div id="volt-selector-knob" class="cam-knob large" data-mode="OFF" title="Click to cycle Voltage Selector"></div>
+                      <span id="vs-mode-tag" class="vs-mode-tag">OFF</span>
+                    </div>
+                    <div class="vs-jacks">
+                      <div class="jack-wrap"><div class="jack red" data-id="vs_r" data-label="VS R"></div><span>R</span></div>
+                      <div class="jack-wrap"><div class="jack yellow" data-id="vs_y" data-label="VS Y"></div><span>Y</span></div>
+                      <div class="jack-wrap"><div class="jack blue" data-id="vs_b" data-label="VS B"></div><span>B</span></div>
+                      <div class="jack-wrap"><div class="jack black" data-id="vs_n" data-label="VS N"></div><span>N</span></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- SYNCHRONIZING -->
+                <div class="panel-module sync-mod">
+                  <div class="mod-header">SYNCHRONIZING</div>
+                  <div class="sync-body">
+                    <div class="sync-top-jacks">
+                      <div class="jack red" data-id="sync_g1" data-label="Sync Bus1 L1"></div>
+                      <div class="jack yellow" data-id="sync_g2" data-label="Sync Bus1 L2"></div>
+                      <div class="jack blue" data-id="sync_g3" data-label="Sync Bus1 L3"></div>
+                    </div>
+                    <div class="sync-lamps-row">
+                      <div id="sync-lamp-1" class="sync-bulb red" title="Sync Lamp 1"></div>
+                      <div id="sync-sw" class="metal-toggle" title="Synchronizing Switch"></div>
+                      <div id="sync-lamp-2" class="sync-bulb amber" title="Sync Lamp 2"></div>
+                      <div id="sync-lamp-3" class="sync-bulb blue" title="Sync Lamp 3"></div>
+                    </div>
+                    <div class="sync-bot-jacks">
+                      <div class="jack red" data-id="sync_m1" data-label="Sync Bus2 L1"></div>
+                      <div class="jack yellow" data-id="sync_m2" data-label="Sync Bus2 L2"></div>
+                      <div class="jack blue" data-id="sync_m3" data-label="Sync Bus2 L3"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- LOAD BANKS: RESISTIVE, CAPACITIVE, INDUCTIVE -->
+              <div class="right-loads-grid">
+                <div class="panel-module load-mod">
+                  <div class="mod-header">RESISTIVE LOAD (252W-240V-50Hz)</div>
+                  <div class="load-bank-body">
+                    <div class="load-bus-jacks">
+                      <div class="jack red" data-id="res_in" data-label="Resistive Load IN"></div>
+                      <div class="jack black" data-id="res_com" data-label="Resistive Load COM"></div>
+                    </div>
+                    <div class="load-steps" id="res-switches">
+                      <div class="step-col"><div class="metal-toggle load-sw" data-type="R" data-val="1200" data-step="1"></div><span>R1<br>48W</span></div>
+                      <div class="step-col"><div class="metal-toggle load-sw" data-type="R" data-val="1200" data-step="2"></div><span>R2<br>48W</span></div>
+                      <div class="step-col"><div class="metal-toggle load-sw" data-type="R" data-val="1200" data-step="3"></div><span>R3<br>48W</span></div>
+                      <div class="step-col"><div class="metal-toggle load-sw" data-type="R" data-val="1600" data-step="4"></div><span>R4<br>36W</span></div>
+                      <div class="step-col"><div class="metal-toggle load-sw" data-type="R" data-val="1600" data-step="5"></div><span>R5<br>36W</span></div>
+                      <div class="step-col"><div class="metal-toggle load-sw" data-type="R" data-val="1600" data-step="6"></div><span>R6<br>36W</span></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="panel-module load-mod">
+                  <div class="mod-header">CAPACITIVE LOAD (252VAR-240V-50Hz)</div>
+                  <div class="load-bank-body">
+                    <div class="load-bus-jacks">
+                      <div class="jack red" data-id="cap_in" data-label="Capacitive Load IN"></div>
+                      <div class="jack black" data-id="cap_com" data-label="Capacitive Load COM"></div>
+                    </div>
+                    <div class="load-steps" id="cap-switches">
+                      <div class="step-col"><div class="metal-toggle load-sw" data-type="C" data-val="2.5" data-step="1"></div><span>C1<br>2.5µF</span></div>
+                      <div class="step-col"><div class="metal-toggle load-sw" data-type="C" data-val="2.5" data-step="2"></div><span>C2<br>2.5µF</span></div>
+                      <div class="step-col"><div class="metal-toggle load-sw" data-type="C" data-val="2.5" data-step="3"></div><span>C3<br>2.5µF</span></div>
+                      <div class="step-col"><div class="metal-toggle load-sw" data-type="C" data-val="2.0" data-step="4"></div><span>C4<br>2.0µF</span></div>
+                      <div class="step-col"><div class="metal-toggle load-sw" data-type="C" data-val="2.0" data-step="5"></div><span>C5<br>2.0µF</span></div>
+                      <div class="step-col"><div class="metal-toggle load-sw" data-type="C" data-val="2.5" data-step="6"></div><span>C6<br>2.5µF</span></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="panel-module load-mod">
+                  <div class="mod-header">INDUCTIVE LOAD (252VAR-240V-50Hz)</div>
+                  <div class="load-bank-body">
+                    <div class="load-bus-jacks">
+                      <div class="jack red" data-id="ind_in" data-label="Inductive Load IN"></div>
+                      <div class="jack black" data-id="ind_com" data-label="Inductive Load COM"></div>
+                    </div>
+                    <div class="load-steps" id="ind-switches">
+                      <div class="step-col"><div class="metal-toggle load-sw" data-type="L" data-val="4.0" data-step="1"></div><span>L1<br>4.0H</span></div>
+                      <div class="step-col"><div class="metal-toggle load-sw" data-type="L" data-val="4.0" data-step="2"></div><span>L2<br>4.0H</span></div>
+                      <div class="step-col"><div class="metal-toggle load-sw" data-type="L" data-val="4.0" data-step="3"></div><span>L3<br>4.0H</span></div>
+                      <div class="step-col"><div class="metal-toggle load-sw" data-type="L" data-val="5.0" data-step="4"></div><span>L4<br>5.0H</span></div>
+                      <div class="step-col"><div class="metal-toggle load-sw" data-type="L" data-val="5.0" data-step="5"></div><span>L5<br>5.0H</span></div>
+                      <div class="step-col"><div class="metal-toggle load-sw" data-type="L" data-val="5.0" data-step="6"></div><span>L6<br>5.0H</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. EXTERNAL DE LORENZO TRANSFORMER MODULES -->
+      <section class="delorenzo-row">
+        <div class="dl-panel dl30103">
+          <div class="screw tl"></div><div class="screw tr"></div>
+          <div class="screw bl"></div><div class="screw br"></div>
+
+          <div class="dl30103-layout">
+            <div class="dl30103-windings">
+              <div class="winding-column primary-col">
+                <div class="dl-term-row">
+                  <div class="jack black lg" data-id="dl1_1_1" data-label="DL30103 1.1 (380V)"></div>
+                  <div class="term-info"><span class="v-tag">380V</span><span class="pin-tag">1.1</span></div>
+                </div>
+                <div class="turns-label">n₁'' = 303</div>
+                <div class="dl-term-row">
+                  <div class="jack black lg" data-id="dl1_1_3" data-label="DL30103 1.3 (220V)"></div>
+                  <div class="term-info"><span class="v-tag">220V</span><span class="pin-tag">1.3</span></div>
+                </div>
+                <div class="turns-label">n₁' = 176</div>
+                <div class="dl-term-row">
+                  <div class="jack black lg" data-id="dl1_1_4" data-label="DL30103 1.4 (127V)"></div>
+                  <div class="term-info"><span class="v-tag">127V</span><span class="pin-tag">1.4</span></div>
+                </div>
+                <div class="turns-label">n₁ = 240</div>
+                <div class="dl-term-row">
+                  <div class="jack black lg" data-id="dl1_1_2" data-label="DL30103 1.2 (0V)"></div>
+                  <div class="term-info"><span class="v-tag">0V</span><span class="pin-tag">1.2</span></div>
+                </div>
+                <div class="core-line-primary"></div>
+              </div>
+
+              <div class="winding-column secondary-col">
+                <div class="sec-coil-group">
+                  <div class="dl-term-row rev">
+                    <div class="term-info"><span class="v-tag">110V</span><span class="pin-tag">2.1</span></div>
+                    <div class="jack black lg" data-id="dl1_2_1" data-label="DL30103 2.1 (110V)"></div>
+                  </div>
+                  <div class="turns-label">n₂ = 218</div>
+                  <div class="dl-term-row rev">
+                    <div class="term-info"><span class="v-tag">0V</span><span class="pin-tag">2.2</span></div>
+                    <div class="jack black lg" data-id="dl1_2_2" data-label="DL30103 2.2 (0V)"></div>
+                  </div>
+                  <div class="core-line-sec top"></div>
+                </div>
+
+                <div class="sec-coil-group">
+                  <div class="dl-term-row rev">
+                    <div class="term-info"><span class="v-tag">110V</span><span class="pin-tag">3.1</span></div>
+                    <div class="jack black lg" data-id="dl1_3_1" data-label="DL30103 3.1 (110V)"></div>
+                  </div>
+                  <div class="turns-label">n₃ = 218</div>
+                  <div class="dl-term-row rev">
+                    <div class="term-info"><span class="v-tag">0V</span><span class="pin-tag">3.2</span></div>
+                    <div class="jack black lg" data-id="dl1_3_2" data-label="DL30103 3.2 (0V)"></div>
+                  </div>
+                  <div class="core-line-sec bot"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="dl30103-brand-side">
+              <div class="dl-brand-header">
+                <div class="dl-model-num">DL 30103</div>
+                <div class="dl-brand-name">DE LORENZO</div>
+                <div class="italy-flag"><span></span><span></span><span></span></div>
+              </div>
+              <div class="made-in-italy">made in Italy</div>
+              <div class="dl-specs-text">
+                <div class="va-rating">300VA</div>
+                <div class="spec-block">
+                  <strong>TRANSFORMER</strong><br>220V/2x110V
+                </div>
+                <div class="spec-block">
+                  <strong>AUTOTRANSFORMER</strong><br>127 - 380V
+                </div>
+              </div>
+              <div class="pe-ground-box">
+                <span>PE</span>
+                <div class="jack green lg" data-id="dl1_pe" data-label="DL30103 PE Ground"></div>
+              </div>
+            </div>
+          </div>
+          <div class="ce-mark">CE</div>
+        </div>
+
+        <div class="dl-panel dl30100">
+          <div class="screw tl"></div><div class="screw tr"></div>
+          <div class="screw bl"></div><div class="screw br"></div>
+
+          <div class="dl30100-top-bar">
+            <div class="dl-brand-left">
+              <div class="dl-brand-name">DE LORENZO</div>
+              <div class="italy-flag"><span></span><span></span><span></span></div>
+            </div>
+            <div class="made-in-italy">made in Italy</div>
+            <div class="dl-model-num">DL 30100</div>
+          </div>
+
+          <div class="dl30100-phases">
+            <div class="phase-limb">
+              <div class="thermal-symbol" title="Thermal Overload Protection">⏚</div>
+              <div class="limb-pair">
+                <div class="coil-side">
+                  <div class="pin-jack"><span>1U1</span><div class="jack black" data-id="dl3_1u1" data-label="1U1"></div></div>
+                  <div class="pin-jack"><span>1U2</span><div class="jack black" data-id="dl3_1u2" data-label="1U2"></div></div>
+                </div>
+                <div class="core-bars"></div>
+                <div class="coil-side">
+                  <div class="pin-jack"><div class="jack black" data-id="dl3_2u1" data-label="2U1"></div><span>2U1</span></div>
+                  <div class="pin-jack"><div class="jack black" data-id="dl3_2u2" data-label="2U2"></div><span>2U2</span></div>
+                </div>
+              </div>
+              <div class="limb-pair">
+                <div class="coil-side">
+                  <div class="pin-jack"><span>1U3</span><div class="jack black" data-id="dl3_1u3" data-label="1U3"></div></div>
+                  <div class="pin-jack"><span>1U4</span><div class="jack black" data-id="dl3_1u4" data-label="1U4"></div></div>
+                </div>
+                <div class="core-bars"></div>
+                <div class="coil-side">
+                  <div class="pin-jack"><div class="jack black" data-id="dl3_2u3" data-label="2U3"></div><span>2U3</span></div>
+                  <div class="pin-jack"><div class="jack black" data-id="dl3_2u4" data-label="2U4"></div><span>2U4</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="phase-limb">
+              <div class="thermal-symbol">⏚</div>
+              <div class="limb-pair">
+                <div class="coil-side">
+                  <div class="pin-jack"><span>1V1</span><div class="jack black" data-id="dl3_1v1" data-label="1V1"></div></div>
+                  <div class="turns-micro">n₁=278</div>
+                  <div class="pin-jack"><span>1V2</span><div class="jack black" data-id="dl3_1v2" data-label="1V2"></div></div>
+                </div>
+                <div class="core-bars"></div>
+                <div class="coil-side">
+                  <div class="pin-jack"><div class="jack black" data-id="dl3_2v1" data-label="2V1"></div><span>2V1</span></div>
+                  <div class="turns-micro">n₂=288</div>
+                  <div class="pin-jack"><div class="jack black" data-id="dl3_2v2" data-label="2V2"></div><span>2V2</span></div>
+                </div>
+              </div>
+              <div class="limb-pair">
+                <div class="coil-side">
+                  <div class="pin-jack"><span>1V3</span><div class="jack black" data-id="dl3_1v3" data-label="1V3"></div></div>
+                  <div class="turns-micro">n₁=278</div>
+                  <div class="pin-jack"><span>1V4</span><div class="jack black" data-id="dl3_1v4" data-label="1V4"></div></div>
+                </div>
+                <div class="core-bars"></div>
+                <div class="coil-side">
+                  <div class="pin-jack"><div class="jack black" data-id="dl3_2v3" data-label="2V3"></div><span>2V3</span></div>
+                  <div class="turns-micro">n₂=288</div>
+                  <div class="pin-jack"><div class="jack black" data-id="dl3_2v4" data-label="2V4"></div><span>2V4</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="phase-limb">
+              <div class="thermal-symbol">⏚</div>
+              <div class="limb-pair">
+                <div class="coil-side">
+                  <div class="pin-jack"><span>1W1</span><div class="jack black" data-id="dl3_1w1" data-label="1W1"></div></div>
+                  <div class="pin-jack"><span>1W2</span><div class="jack black" data-id="dl3_1w2" data-label="1W2"></div></div>
+                </div>
+                <div class="core-bars"></div>
+                <div class="coil-side">
+                  <div class="pin-jack"><div class="jack black" data-id="dl3_2w1" data-label="2W1"></div><span>2W1</span></div>
+                  <div class="pin-jack"><div class="jack black" data-id="dl3_2w2" data-label="2W2"></div><span>2W2</span></div>
+                </div>
+              </div>
+              <div class="limb-pair">
+                <div class="coil-side">
+                  <div class="pin-jack"><span>1W3</span><div class="jack black" data-id="dl3_1w3" data-label="1W3"></div></div>
+                  <div class="pin-jack"><span>1W4</span><div class="jack black" data-id="dl3_1w4" data-label="1W4"></div></div>
+                </div>
+                <div class="core-bars"></div>
+                <div class="coil-side">
+                  <div class="pin-jack"><div class="jack black" data-id="dl3_2w3" data-label="2W3"></div><span>2W3</span></div>
+                  <div class="pin-jack"><div class="jack black" data-id="dl3_2w4" data-label="2W4"></div><span>2W4</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dl30100-footer">
+            <div class="ce-mark inline">CE</div>
+            <div class="dl30100-title">
+              <strong>THREE PHASE TRANSFORMER</strong><br>
+              <span>2x110V/2x110V</span><br>
+              <span>300VA</span>
+            </div>
+            <div class="pe-ground-box inline">
+              <span>PE</span>
+              <div class="jack green lg" data-id="dl3_pe" data-label="DL30100 PE Ground"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="scope-modal" class="scope-modal hidden">
+    <div id="scope-drag-handle" class="scope-header">
+      <h3>Real-Time Digital Oscilloscope & Transformer Telemetry (50 Hz)</h3>
+      <div class="scope-header-actions">
+        <button type="button" id="btn-toggle-scope" class="btn-tool" title="Collapse / Expand">▾</button>
+        <button type="button" id="btn-close-scope" class="btn-tool btn-danger" title="Close">✕</button>
+      </div>
+    </div>
+    <div id="scope-body" class="scope-body">
+            <div id="scope-controls" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:11px;color:#cbd5e1;margin-bottom:6px;">
+        <label>Volt/div:
+          <select id="sc-vdiv" style="background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:3px;padding:2px 4px;">
+            <option value="50">50 V/div</option>
+            <option value="100" selected>100 V/div</option>
+            <option value="200">200 V/div</option>
+          </select>
+        </label>
+        <label>Time/div (50 Hz):
+          <select id="sc-tdiv" style="background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:3px;padding:2px 4px;">
+            <option value="5">5 ms/div</option>
+            <option value="10" selected>10 ms/div</option>
+            <option value="20">20 ms/div</option>
+          </select>
+        </label>
+        <button type="button" id="btn-stop-scope" class="btn-tool" style="padding:2px 8px;font-size:11px;">Stop Curve</button>
+        <span id="sc-freq-info" style="margin-left:auto;color:#38bdf8;">f = 50.0 Hz</span>
+      </div>
+      <canvas id="scope-canvas" width="520" height="220"></canvas>
+      <div class="scope-metrics" id="scope-metrics">
+        <div><strong>V_rms:</strong> <span id="sc-vrms">0.0 V</span></div>
+        <div><strong>I_rms:</strong> <span id="sc-irms">0.00 A</span></div>
+        <div><strong>Active Power (P):</strong> <span id="sc-p">0.0 W</span></div>
+        <div><strong>Reactive Power (Q):</strong> <span id="sc-q">0.0 VAR</span></div>
+        <div><strong>Power Factor (cos φ):</strong> <span id="sc-pf">1.00</span></div>
+        <div><strong>Voltage Reg (%VR):</strong> <span id="sc-vr">0.00 %</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+
+  <div id="eq-modal" class="scope-modal hidden" style="left: 24px; top: 96px; right: auto; bottom: auto; width: 520px;">
+    <div id="eq-drag-handle" class="scope-header">
+      <h3>Equivalent Circuit & Connection Explanation</h3>
+      <div class="scope-header-actions">
+        <button type="button" id="btn-toggle-eq" class="btn-tool" title="Collapse / Expand">▾</button>
+        <button type="button" id="btn-close-eq" class="btn-tool btn-danger" title="Close">✕</button>
+      </div>
+    </div>
+    <div id="eq-body" class="scope-body">
+      <canvas id="eq-canvas" width="496" height="190" style="background:#020617;border:1px solid #334155;border-radius:4px;width:100%;"></canvas>
+      <div id="eq-explanation" style="background:#1e293b;padding:8px 10px;border-radius:4px;font-size:12px;line-height:1.45;color:#e2e8f0;">
+        Connect terminals or select a preset to see the active equivalent circuit and explanation.
+      </div>
+    </div>
+  </div>
+
+
+  <div id="dmm-modal" class="scope-modal hidden" style="left: 36px; top: 96px; right: auto; bottom: auto; width: 320px;">
+    <div id="dmm-drag-handle" class="scope-header" style="background:#991b1b;border-bottom-color:#ef4444;">
+      <h3>UNI-T UT890D+ True RMS (6000 Counts)</h3>
+      <div class="scope-header-actions">
+        <button type="button" id="btn-toggle-dmm" class="btn-tool" title="Collapse / Expand">▾</button>
+        <button type="button" id="btn-close-dmm" class="btn-tool btn-danger" title="Close">✕</button>
+      </div>
+    </div>
+    <div id="dmm-body" class="scope-body" style="gap:10px;padding:10px;background:#1e293b;">
+      <div class="dmm-lcd">
+        <div class="dmm-lcd-top">
+          <span id="dmm-mode-label">AC V</span>
+          <span>TRUE RMS</span>
+          <span id="dmm-hold-tag" style="color:#b91c1c;display:none;">HOLD</span>
+        </div>
+        <div id="dmm-main-val" class="dmm-lcd-main">000.0</div>
+        <div id="dmm-unit-row" class="dmm-lcd-unit">
+          <span id="dmm-unit-text">V~</span>
+          <span id="dmm-sub-val">50.0 Hz | 6000-Count</span>
+        </div>
+      </div>
+
+      <div class="dmm-fn-row">
+        <button type="button" id="btn-dmm-hold" class="dmm-fn-btn">HOLD</button>
+        <button type="button" id="btn-dmm-rel" class="dmm-fn-btn">REL</button>
+        <button type="button" id="btn-dmm-clear-probes" class="dmm-fn-btn">CLR PROBES</button>
+      </div>
+
+      <div class="dmm-dial-grid">
+        <button type="button" class="dmm-dial-btn active" data-mode="ACV">V~ (750V)</button>
+        <button type="button" class="dmm-dial-btn" data-mode="DCV">V⎓ (1000V)</button>
+        <button type="button" class="dmm-dial-btn" data-mode="ACA">A~ (20A)</button>
+        <button type="button" class="dmm-dial-btn" data-mode="DCA">A⎓ (20A)</button>
+        <button type="button" class="dmm-dial-btn" data-mode="RES">Ω (60MΩ)</button>
+        <button type="button" class="dmm-dial-btn" data-mode="CONT">))) CONT</button>
+        <button type="button" class="dmm-dial-btn" data-mode="LIVE">LIVE</button>
+      </div>
+
+      <div class="dmm-probe-box">
+        <div class="dmm-probe-title">UT890D+ Input Jacks (Click jack, then bench terminal)</div>
+        <div class="dmm-jacks">
+          <button type="button" id="dmm-jack-10a" class="dmm-port red" data-probe="RED_A">20A MAX<br><span>FUSED</span></button>
+          <button type="button" id="dmm-jack-com" class="dmm-port com" data-probe="BLK_COM">COM<br><span>1000V CAT III</span></button>
+          <button type="button" id="dmm-jack-vom" class="dmm-port red" data-probe="RED_V">VΩHz<br><span>LIVE / CAP</span></button>
+        </div>
+        <div id="dmm-probe-status" class="dmm-probe-status">RED: -- | BLK: --</div>
+      </div>
+    </div>
+  </div>
+
+  <aside id="side-exp-drawer" class="side-drawer hidden">
+    <div class="side-drawer-header">
+      <h4>Electrical Energy Conversion Virtual Lab</h4>
+      <button type="button" id="btn-close-side" class="btn-tool btn-danger" onclick="var d=document.getElementById(\'side-exp-drawer\');if(d){d.classList.add(\'hidden\');d.style.display=\'none\';}">✕</button>
+    </div>
+    <div class="side-mode-switch">
+      <button type="button" id="btn-mode-xfmr" class="btn-tool active">Transformer Mode</button>
+      <button type="button" id="btn-mode-motor" class="btn-tool">Motor / Machine Mode</button>
+    </div>
+    <div class="side-exp-list">
+        <button type="button" class="side-exp-btn" data-exp="exp_1_winding_res" data-motor="0">Winding Resistances (1-Ph Transformer)</button>
+        <button type="button" class="side-exp-btn" data-exp="exp_2_3_oc_sc" data-motor="0">OC & SC Tests (1-Ph Transformer)</button>
+        <button type="button" class="side-exp-btn" data-exp="exp_4_load_vr" data-motor="0">Load & Voltage Regulation (R, L, C)</button>
+        <button type="button" class="side-exp-btn" data-exp="exp_5_3ph_conn" data-motor="0">3-Ph Connections, Polarity & Turns Ratio</button>
+        <button type="button" class="side-exp-btn" data-exp="exp_6_open_delta" data-motor="0">Open-Delta (V–V) & De-rating (3-Ph Bank)</button>
+        <button type="button" class="side-exp-btn" data-exp="exp_7_sync_gen" data-motor="1">3-Ph Synchronous Generator Load & VR</button>
+        <button type="button" class="side-exp-btn" data-exp="exp_8_sync_motor" data-motor="1">3-Ph Synchronous Motor V & Inverted-V Curves</button>
+    </div>
+  </aside>
+
+  <section id="sync-machine-panel" class="sync-machine-box hidden">
+        <div class="dl1026a-header">
+          <div>
+            <span class="dl-brand">DE LORENZO</span>
+            <h3 class="dl-model">DL 1026A — Three-Phase Synchronous Machine</h3>
+            <p class="dl-sub">Smooth inductor &amp; three-phase stator armature winding (Alternator / Synchronous Motor)</p>
+          </div>
+          <div class="dl-specs-pill">
+            <span>Alternator: <strong>1.1 kVA</strong></span>
+            <span>Motor: <strong>1 kW</strong></span>
+            <span>V: <strong>220/380 V (D/Y)</strong></span>
+            <span>I: <strong>2.9/1.7 A</strong></span>
+            <span>Speed: <strong>3000 rpm</strong></span>
+          </div>
+        </div>
+
+        <div class="sync-machine-grid">
+          <div class="dl1026a-visual">
+            <svg viewBox="0 0 260 130" width="240" height="120" aria-label="De Lorenzo DL 1026A Machine">
+              <!-- Shaft & Coupling -->
+              <rect x="8" y="54" width="26" height="22" rx="3" fill="#dc2626"/>
+              <rect x="34" y="59" width="18" height="12" fill="#94a3b8"/>
+              <!-- End Bell -->
+              <path d="M52 34 C38 34, 38 96, 52 96 Z" fill="#1e293b"/>
+              <!-- Yellow Ribbed Stator Body -->
+              <rect x="52" y="28" width="146" height="74" rx="6" fill="#eab308" stroke="#a16207" stroke-width="2"/>
+              <line x1="60" y1="38" x2="190" y2="38" stroke="#ca8a04" stroke-width="3"/>
+              <line x1="60" y1="48" x2="190" y2="48" stroke="#ca8a04" stroke-width="3"/>
+              <line x1="60" y1="58" x2="190" y2="58" stroke="#ca8a04" stroke-width="3"/>
+              <line x1="60" y1="68" x2="190" y2="68" stroke="#ca8a04" stroke-width="3"/>
+              <line x1="60" y1="78" x2="190" y2="78" stroke="#ca8a04" stroke-width="3"/>
+              <line x1="60" y1="88" x2="190" y2="88" stroke="#ca8a04" stroke-width="3"/>
+              <!-- Nameplate -->
+              <rect x="98" y="45" width="54" height="16" rx="2" fill="#fef08a" stroke="#854d0e"/>
+              <text x="125" y="56" font-size="8" font-weight="bold" text-anchor="middle" fill="#422006">DL 1026A</text>
+              <!-- Top Terminal Box -->
+              <rect x="135" y="6" width="54" height="22" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+              <circle cx="146" cy="14" r="2.5" fill="#dc2626"/>
+              <circle cx="156" cy="14" r="2.5" fill="#eab308"/>
+              <circle cx="166" cy="14" r="2.5" fill="#2563eb"/>
+              <circle cx="177" cy="14" r="2.5" fill="#16a34a"/>
+              <!-- Mounting Feet -->
+              <rect x="65" y="102" width="120" height="8" rx="2" fill="#ca8a04"/>
+              <!-- Rear Cover -->
+              <rect x="198" y="34" width="22" height="62" rx="4" fill="#facc15" stroke="#a16207"/>
+            </svg>
+          </div>
+
+          <div class="sync-card">
+            <div class="sync-label">3-Phase Stator Armature (220/380 V D/Y)</div>
+            <div class="sync-jacks">
+              <div class="jack-wrap"><div class="jack red" data-id="dl1026_u1" data-label="U1"></div><span>U1</span></div>
+              <div class="jack-wrap"><div class="jack yellow" data-id="dl1026_v1" data-label="V1"></div><span>V1</span></div>
+              <div class="jack-wrap"><div class="jack blue" data-id="dl1026_w1" data-label="W1"></div><span>W1</span></div>
+              <div class="jack-wrap"><div class="jack black" data-id="dl1026_u2" data-label="U2"></div><span>U2</span></div>
+              <div class="jack-wrap"><div class="jack black" data-id="dl1026_v2" data-label="V2"></div><span>V2</span></div>
+              <div class="jack-wrap"><div class="jack black" data-id="dl1026_w2" data-label="W2"></div><span>W2</span></div>
+            </div>
+            <div class="sync-label" style="margin-top:10px;">DC Rotor Excitation Winding</div>
+            <div class="sync-jacks">
+              <div class="jack-wrap"><div class="jack red" data-id="dl1026_f1" data-label="Field F+"></div><span>F+</span></div>
+              <div class="jack-wrap"><div class="jack black" data-id="dl1026_f2" data-label="Field F-"></div><span>F-</span></div>
+            </div>
+          </div>
+
+          <div class="sync-card">
+            <div class="sync-label">DL 1026A Operating Control &amp; Telemetry</div>
+            <div style="display:flex; gap:8px; align-items:center; margin:6px 0; font-size:12px;">
+              <label for="dl1026-if-slider">Field Current (If):</label>
+              <input type="range" id="dl1026-if-slider" min="0.10" max="1.20" step="0.02" value="0.55">
+              <span id="dl1026-if-val" style="font-family:monospace; color:#fbbf24;">0.55 A</span>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; margin:6px 0; font-size:12px;">
+              <label for="dl1026-conn-select">Stator Connection:</label>
+              <select id="dl1026-conn-select" style="background:#0f172a; color:#f8fafc; border:1px solid #334155; border-radius:4px; padding:2px 6px;">
+                <option value="Y">Star (Y) — 380 V / 1.7 A</option>
+                <option value="D">Delta (Δ) — 220 V / 2.9 A</option>
+              </select>
+            </div>
+            <div id="sync-curve-readout" class="sync-telemetry">
+              Mode: Alternator (1.1 kVA) | Vt: 380.0 V | Ia: 1.42 A | PF: 0.92 Lag | 3000 rpm
+            </div>
+          </div>
+        </div>
+      </section>
+
+  <script src="voltforge-knob-enhancer.js"></script>
+</body>
+</html>

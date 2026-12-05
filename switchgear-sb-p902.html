@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Switchgear & Protection Trainer (SB-801 / SB-P902 Complete)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body { background: #141d2b; color: #f8fafc; font-family: 'Segoe UI', Arial, sans-serif; min-height: 100vh; overflow-x: auto; }
+    .topbar { background: #090e17; border-bottom: 1px solid #334155; padding: 8px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: 0; z-index: 140; }
+    .topbar-left { display: flex; align-items: center; gap: 8px; }
+    .badge { background: #0284c7; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; }
+    .topbar h1 { font-size: 14px; font-weight: 700; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    select, button, a.nav-btn { background: #1e293b; color: #f8fafc; border: 1px solid #475569; padding: 5px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; text-decoration: none; cursor: pointer; }
+    button:hover, a.nav-btn:hover { background: #334155; }
+    .btn-red { background: #991b1b; border-color: #ef4444; }
+    .btn-green { background: #15803d; border-color: #22c55e; }
+    .btn-blue { background: #0369a1; border-color: #38bdf8; }
+
+    .rybng-picker { display: flex; align-items: center; gap: 4px; background: #1e293b; border: 1px solid #475569; padding: 3px 7px; border-radius: 4px; font-size: 10px; font-weight: 800; }
+    .phase-dot { width: 17px; height: 17px; border-radius: 50%; border: 2px solid #0f172a; color: #fff; font-size: 8px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.12s; }
+    .phase-dot.y { color: #0f172a; }
+    .phase-dot.active { outline: 2px solid #ffffff; transform: scale(1.18); }
+
+    .status { background: #101826; border-bottom: 1px solid #2b3b52; padding: 5px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; font-size: 11px; gap: 8px; }
+    .pill { background: #0f172a; color: #38bdf8; border: 1px solid #0284c7; padding: 2px 8px; border-radius: 4px; font-family: monospace; font-weight: 700; }
+
+    .workbench { padding: 12px; display: flex; justify-content: center; }
+    .bench { position: relative; width: 1400px; min-width: 1400px; background: #cfd5dc; border: 6px solid #8b97a6; border-radius: 8px; padding: 10px; color: #0f172a; box-shadow: 0 18px 40px rgba(0,0,0,0.65), inset 0 2px 2px #fff; display: flex; flex-direction: column; gap: 9px; }
+    .wire-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 70; }
+    .wire-line { fill: none; stroke-width: 4; stroke-linecap: round; pointer-events: stroke; cursor: pointer; filter: drop-shadow(0 3px 2px rgba(0,0,0,0.45)); }
+    .wire-line:hover { stroke-width: 6.5; }
+
+    .cabinet-deck { background: #e8edf2; border: 2px solid #94a3b8; border-radius: 5px; padding: 6px; display: flex; flex-direction: column; gap: 6px; }
+    .deck-banner { background: linear-gradient(90deg, #165e9e 0%, #257cc7 50%, #165e9e 100%); color: #fff; padding: 5px 14px; border-radius: 3px; border: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 14px; letter-spacing: 0.6px; }
+    .banner-tag { background: #fff; color: #165e9e; padding: 2px 7px; border-radius: 3px; font-size: 11px; }
+
+    .mimic-row { display: grid; grid-template-columns: 200px 1fr 220px; gap: 6px; align-items: stretch; }
+    .mimic-box { background: #f8fafc; border: 1.5px solid #64748b; border-radius: 4px; padding: 5px 8px; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
+    .mimic-title { font-size: 8.5px; font-weight: 800; color: #1e293b; text-align: center; letter-spacing: 0.3px; }
+    .bus-stack { display: flex; flex-direction: column; gap: 4px; }
+    .bus-strip { height: 7px; border-radius: 2px; border: 1px solid rgba(0,0,0,0.25); display: flex; align-items: center; justify-content: space-between; padding: 0 6px; font-size: 7.5px; font-weight: 900; color: #fff; }
+    .bus-r { background: #dc2626; }
+    .bus-y { background: #eab308; color: #0f172a; }
+    .bus-b { background: #2563eb; }
+    .bus-n { background: #1e293b; }
+
+    .lamp-strip { display: flex; justify-content: space-around; align-items: center; gap: 4px; }
+    .pilot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #1e293b; background: #475569; }
+    .pilot.r.on { background: #ef4444; box-shadow: 0 0 7px #ef4444; }
+    .pilot.y.on { background: #facc15; box-shadow: 0 0 7px #facc15; }
+    .pilot.b.on { background: #3b82f6; box-shadow: 0 0 7px #3b82f6; }
+    .pilot.g.on { background: #22c55e; box-shadow: 0 0 7px #22c55e; }
+
+    .upper-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+    .u-mod { background: #2374b8; color: #fff; border: 1.5px solid #e2e8f0; border-radius: 3px; display: flex; flex-direction: column; overflow: hidden; min-height: 230px; }
+    .u-mod.span2 { grid-column: span 2; }
+    .u-hdr { background: #145085; font-size: 8.5px; font-weight: 800; text-align: center; padding: 3px 4px; border-bottom: 1px solid #cbd5e1; letter-spacing: 0.25px; }
+    .u-body { padding: 5px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 5px; flex: 1; }
+
+    .led-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 100%; }
+    .led-box { background: #170404; border: 1.5px solid #475569; border-radius: 3px; width: 100%; padding: 2px 4px; text-align: center; }
+    .led-val { font-family: monospace; font-size: 11px; font-weight: 800; color: #ff2e2e; }
+    .led-sub { font-size: 7px; color: #cbd5e1; font-weight: 700; }
+
+    .sub-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 100%; }
+    .mini-card { background: rgba(15, 23, 42, 0.28); border: 1px solid rgba(255,255,255,0.35); border-radius: 3px; padding: 3px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .mini-lbl { font-size: 7.5px; font-weight: 800; text-align: center; }
+
+    .breaker-row { display: flex; justify-content: space-around; width: 100%; gap: 3px; }
+    .cb-unit { background: #0f172a; border: 1px solid #64748b; border-radius: 3px; padding: 3px; display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 1; cursor: pointer; }
+    .cb-lever { width: 16px; height: 20px; background: #cbd5e1; border: 1px solid #334155; border-radius: 2px; position: relative; }
+    .cb-lever::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: 2px; height: 7px; background: #dc2626; border-radius: 1px; }
+    .cb-unit.closed .cb-lever::after { bottom: auto; top: 2px; background: #22c55e; }
+    .cb-txt { font-size: 7px; font-weight: 800; }
+    .cb-txt.on { color: #4ade80; }
+    .cb-txt.off { color: #f87171; }
+
+    .meter-screen { background: #082f49; border: 1.5px solid #38bdf8; border-radius: 4px; padding: 5px 6px; width: 100%; font-family: monospace; font-size: 9.5px; line-height: 1.42; color: #e0f2fe; }
+    .meter-screen b { color: #38bdf8; }
+
+    .lower-grid { display: grid; grid-template-columns: 1.25fr 1.6fr 1.15fr 1.85fr 1.05fr; gap: 6px; }
+    .l-mod { background: #1e6cb0; color: #fff; border: 1.5px solid #e2e8f0; border-radius: 3px; display: flex; flex-direction: column; overflow: hidden; }
+    .l-hdr { background: #12497a; font-size: 9px; font-weight: 800; text-align: center; padding: 3px 5px; border-bottom: 1px solid #cbd5e1; }
+    .l-body { padding: 6px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; flex: 1; }
+
+    .pu-flex { display: flex; justify-content: space-between; align-items: center; gap: 4px; width: 100%; }
+    .pu-stack { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .btn-push { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #0f172a; color: #fff; font-size: 8.5px; font-weight: 900; cursor: pointer; }
+    .btn-go { background: #16a34a; }
+    .btn-stp { background: #dc2626; }
+    .btn-key { background: #d97706; color: #0f172a; border-radius: 3px; padding: 2px 5px; font-size: 7.5px; font-weight: 900; }
+    .btn-estop { width: 30px; height: 30px; border-radius: 50%; background: #ef4444; border: 2.5px solid #facc15; color: #fff; font-size: 7px; font-weight: 900; cursor: pointer; }
+    .btn-estop.active { background: #7f1d1d; box-shadow: 0 0 9px #ef4444; }
+
+    .ac-flex { display: flex; justify-content: space-around; align-items: center; gap: 5px; width: 100%; }
+    .knob-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .knob { width: 50px; height: 50px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #334155, #090d16); border: 3px dashed #cbd5e1; position: relative; cursor: ns-resize; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 8px rgba(0,0,0,0.45); }
+    .knob-cap { width: 25px; height: 25px; border-radius: 50%; background: #1e293b; border: 1px solid #64748b; }
+    .knob-ptr { position: absolute; top: 3px; width: 3px; height: 13px; background: #fff; transform-origin: 50% 22px; transform: rotate(-135deg); }
+    .knob-read { background: #090d16; color: #38bdf8; border: 1px solid #334155; border-radius: 3px; padding: 1px 5px; font-family: monospace; font-size: 9.5px; font-weight: 700; }
+    .volt-input { width: 64px; padding: 2px 4px; border-radius: 3px; border: 1px solid #38bdf8; background: #090d16; color: #38bdf8; font-family: monospace; font-size: 9.5px; font-weight: 700; text-align: center; }
+
+    .rlc-bank-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; width: 100%; }
+    .rlc-col { background: rgba(15, 23, 42, 0.25); border: 1px solid rgba(255,255,255,0.3); border-radius: 3px; padding: 4px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .rlc-title { font-size: 7.5px; font-weight: 900; display: flex; align-items: center; gap: 3px; }
+    .rlc-sw-row { display: flex; justify-content: center; gap: 4px; width: 100%; }
+    .load-step { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 7px; font-weight: 800; text-align: center; }
+    .toggle-sw { width: 13px; height: 20px; background: #cbd5e1; border: 1.5px solid #1e293b; border-radius: 3px; position: relative; cursor: pointer; }
+    .toggle-sw::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: 2px; height: 7px; background: #475569; border-radius: 2px; }
+    .toggle-sw.on::after { bottom: auto; top: 2px; background: #22c55e; }
+
+    .sel-rotary { width: 32px; height: 32px; border-radius: 50%; background: #0f172a; border: 2px solid #e2e8f0; position: relative; cursor: pointer; }
+    .sel-rotary::after { content: ""; position: absolute; top: 3px; left: 50%; transform: translateX(-50%); width: 3px; height: 10px; background: #facc15; }
+
+    .jacks { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; width: 100%; }
+    .j-wrap { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 7px; font-weight: 800; }
+    .jack { width: 13px; height: 13px; border-radius: 50%; background: #090d16; border: 2.5px solid #e2e8f0; cursor: crosshair; transition: transform 0.1s; }
+    .jack:hover { transform: scale(1.25); }
+    .jack.sel { outline: 2px solid #38bdf8; transform: scale(1.25); }
+    .jack.r { border-color: #ef4444; }
+    .jack.y { border-color: #eab308; }
+    .jack.b { border-color: #3b82f6; }
+    .jack.k { border-color: #64748b; }
+    .jack.g { border-color: #22c55e; }
+
+    .log-bar { background: #071120; color: #7dd3fc; border: 1px solid #0284c7; border-radius: 4px; padding: 6px 12px; font-family: monospace; font-size: 11px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="badge">SB-801 / SB-P902</span>
+      <h1>Switchgear &amp; Protection Trainer</h1>
+    </div>
+    <div class="controls">
+      <label style="font-size:11px;color:#cbd5e1">Experiment:</label>
+      <select id="exp-preset" title="Select SB-801 / SB-P902 Experiment">
+        <option value="custom">-- Custom / Manual Wiring --</option>
+        <option value="oc">1. Under &amp; Over Current Protection</option>
+        <option value="uvov">2. Under &amp; Over Voltage Protection</option>
+        <option value="ufof">3. Under &amp; Over Frequency Protection</option>
+        <option value="pf">4. Phase Fault Protection</option>
+        <option value="ol">5. Overload Protection</option>
+        <option value="th">6. Thermal Protection</option>
+        <option value="fuse">7. Fuse Protection (Cartridge &amp; HRC)</option>
+        <option value="dist">8. Power Distribution System</option>
+        <option value="dist_prot">9. Power Distribution w/ Protections</option>
+        <option value="bus">10. Busbar System (4EA)</option>
+        <option value="timer">11. Time Based Switching &amp; DOL/Contactor</option>
+      </select>
+
+      <label style="font-size:11px;color:#cbd5e1">TMS:</label>
+      <select id="tms-val">
+        <option value="0.1">0.10</option>
+        <option value="0.2" selected>0.20</option>
+        <option value="0.5">0.50</option>
+        <option value="1.0">1.00</option>
+      </select>
+
+      <div class="rybng-picker" id="rybng-picker" title="Choose R-Y-B-N-G patch cord color">
+        <span>WIRE:</span>
+        <button type="button" class="phase-dot r active" data-phase="R" data-hex="#ef4444" style="background:#ef4444" title="Red (R)">R</button>
+        <button type="button" class="phase-dot y" data-phase="Y" data-hex="#eab308" style="background:#eab308" title="Yellow (Y)">Y</button>
+        <button type="button" class="phase-dot b" data-phase="B" data-hex="#3b82f6" style="background:#3b82f6" title="Blue (B)">B</button>
+        <button type="button" class="phase-dot n" data-phase="N" data-hex="#1e293b" style="background:#1e293b" title="Black / Neutral (N)">N</button>
+        <button type="button" class="phase-dot g" data-phase="G" data-hex="#22c55e" style="background:#22c55e" title="Green / Earth (G)">G</button>
+      </div>
+
+      <button type="button" id="btn-reset-all" class="btn-green">Reset &amp; Close</button>
+      <button type="button" id="btn-clear-wires" class="btn-red">Clear Wires</button>
+      <a href="automation.html" class="nav-btn btn-blue">Automation</a>
+      <a href="high-voltage.html" class="nav-btn btn-blue">High Voltage</a>
+      <a href="index.html" class="nav-btn">← SB-705</a>
+    </div>
+  </header>
+
+  <div class="status">
+    <span id="status-text">Select R-Y-B-N-G wire color and click two jacks to connect; drag or type on rotary knobs to set AC/DC voltage.</span>
+    <span id="system-pill" class="pill">KEY: ON | RCCB: OK | WIRE: R</span>
+  </div>
+
+  <main class="workbench">
+    <div class="bench" id="bench">
+      <svg class="wire-svg" id="wire-svg"></svg>
+
+      <!-- UPPER DECK -->
+      <section class="cabinet-deck">
+        <div class="deck-banner">
+          <span class="banner-tag">SB-P902</span>
+          <span>SWITCHGEAR &amp; PROTECTION TRAINER</span>
+          <span>SB-801</span>
+        </div>
+
+        <div class="mimic-row">
+          <div class="mimic-box">
+            <div class="mimic-title">POWER DISTRIBUTION &amp; BUSBAR (4EA)</div>
+            <div class="bus-stack">
+              <div class="bus-strip bus-r" id="bus-r-bar"><span>BUS-1 (R)</span><span id="bus-r-st">LIVE</span></div>
+              <div class="bus-strip bus-y" id="bus-y-bar"><span>BUS-2 (Y)</span><span id="bus-y-st">LIVE</span></div>
+              <div class="bus-strip bus-b" id="bus-b-bar"><span>BUS-3 (B)</span><span id="bus-b-st">LIVE</span></div>
+              <div class="bus-strip bus-n" id="bus-n-bar"><span>BUS-4 (N)</span><span id="bus-n-st">RET</span></div>
+            </div>
+            <div class="jacks">
+              <div class="j-wrap"><div class="jack r" data-id="bus_1"></div><span>B1</span></div>
+              <div class="j-wrap"><div class="jack y" data-id="bus_2"></div><span>B2</span></div>
+              <div class="j-wrap"><div class="jack b" data-id="bus_3"></div><span>B3</span></div>
+              <div class="j-wrap"><div class="jack k" data-id="bus_4"></div><span>B4</span></div>
+              <div class="j-wrap"><div class="jack g" data-id="bus_g"></div><span>G</span></div>
+            </div>
+          </div>
+
+          <div class="mimic-box">
+            <div class="mimic-title">DIGITAL VOLTAGE / CURRENT / FREQUENCY / PHASE FAULT</div>
+            <div class="led-grid-2">
+              <div class="led-box"><div class="led-val" id="d-acv">400.0V</div><div class="led-sub">AC VOLT</div></div>
+              <div class="led-box"><div class="led-val" id="d-aci">01.80A</div><div class="led-sub">AC AMP</div></div>
+              <div class="led-box"><div class="led-val" id="d-dcv">240.0V</div><div class="led-sub">DC VOLT</div></div>
+              <div class="led-box"><div class="led-val" id="d-dci">00.45A</div><div class="led-sub">DC AMP</div></div>
+              <div class="led-box"><div class="led-val" id="d-frq">50.0Hz</div><div class="led-sub">FREQ</div></div>
+              <div class="led-box"><div class="led-val" id="d-phs">OK-3P</div><div class="led-sub">PHASE FLT</div></div>
+            </div>
+            <div class="jacks">
+              <div class="j-wrap"><div class="jack r" data-id="m_acv"></div><span>AC-V</span></div>
+              <div class="j-wrap"><div class="jack y" data-id="m_aci"></div><span>AC-I</span></div>
+              <div class="j-wrap"><div class="jack b" data-id="m_dcv"></div><span>DC-V</span></div>
+              <div class="j-wrap"><div class="jack k" data-id="m_dci"></div><span>DC-I</span></div>
+              <div class="j-wrap"><div class="jack g" data-id="m_frq"></div><span>HZ</span></div>
+            </div>
+          </div>
+
+          <div class="mimic-box">
+            <div class="mimic-title">THERMAL / TIMING / RELAY ANNUNCIATOR</div>
+            <div class="lamp-strip">
+              <div class="j-wrap"><div class="pilot g on" id="p-ok"></div><span>OK</span></div>
+              <div class="j-wrap"><div class="pilot y" id="p-th"></div><span>THERM</span></div>
+              <div class="j-wrap"><div class="pilot r" id="p-tm"></div><span>TIMER</span></div>
+              <div class="j-wrap"><div class="pilot r" id="p-rl"></div><span>RELAY</span></div>
+            </div>
+            <div class="led-box">
+              <div class="led-val" id="d-tmr">02.0s</div>
+              <div class="led-sub">TIMING / TRIP</div>
+            </div>
+            <div class="jacks">
+              <div class="j-wrap"><div class="jack r" data-id="rl_no"></div><span>RL-NO</span></div>
+              <div class="j-wrap"><div class="jack k" data-id="rl_com"></div><span>RL-COM</span></div>
+              <div class="j-wrap"><div class="jack g" data-id="tm_out"></div><span>TMR</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="upper-grid">
+          <div class="u-mod">
+            <div class="u-hdr">RELAY &amp; THERMAL UNIT</div>
+            <div class="u-body">
+              <div class="led-box">
+                <div class="led-val" id="d-trip">00.00s</div>
+                <div class="led-sub">IDMT TRIP</div>
+              </div>
+              <div class="sub-grid-2">
+                <div class="mini-card"><div class="mini-lbl">THERMAL</div><div class="pilot y" id="p-thm-m"></div></div>
+                <div class="mini-card"><div class="mini-lbl">TIMER SW</div><div class="pilot g on" id="p-tmr-m"></div></div>
+              </div>
+              <div class="jacks">
+                <div class="j-wrap"><div class="jack r" data-id="r1"></div><span>R1</span></div>
+                <div class="j-wrap"><div class="jack y" data-id="r2"></div><span>R2</span></div>
+                <div class="j-wrap"><div class="jack b" data-id="r3"></div><span>R3</span></div>
+                <div class="j-wrap"><div class="jack k" data-id="r4"></div><span>R4</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="u-mod">
+            <div class="u-hdr">CARTRIDGE &amp; HRC FUSE</div>
+            <div class="u-body">
+              <div class="sub-grid-2">
+                <div class="mini-card">
+                  <div class="mini-lbl">CARTRIDGE</div>
+                  <div class="pilot g on" id="p-fus-c"></div>
+                </div>
+                <div class="mini-card">
+                  <div class="mini-lbl">HRC FUSE</div>
+                  <div class="pilot g on" id="p-fus-h"></div>
+                </div>
+              </div>
+              <div class="led-box">
+                <div class="led-val" id="d-fuse">INTACT</div>
+                <div class="led-sub">FUSE STATUS</div>
+              </div>
+              <div class="jacks">
+                <div class="j-wrap"><div class="jack r" data-id="fc_1"></div><span>FC1</span></div>
+                <div class="j-wrap"><div class="jack y" data-id="fc_2"></div><span>FC2</span></div>
+                <div class="j-wrap"><div class="jack b" data-id="fh_1"></div><span>FH1</span></div>
+                <div class="j-wrap"><div class="jack k" data-id="fh_2"></div><span>FH2</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="u-mod">
+            <div class="u-hdr">CIRCUIT BREAKER &amp; SW</div>
+            <div class="u-body">
+              <div class="breaker-row">
+                <div class="cb-unit closed" id="cb-1" title="Toggle CB-1">
+                  <div class="cb-lever"></div>
+                  <div class="cb-txt on" id="cb-1-t">CB1 ON</div>
+                </div>
+                <div class="cb-unit closed" id="cb-2" title="Toggle CB-2">
+                  <div class="cb-lever"></div>
+                  <div class="cb-txt on" id="cb-2-t">CB2 ON</div>
+                </div>
+              </div>
+              <div class="jacks">
+                <div class="j-wrap"><div class="jack r" data-id="cb_r"></div><span>CBR</span></div>
+                <div class="j-wrap"><div class="jack y" data-id="cb_y"></div><span>CBY</span></div>
+                <div class="j-wrap"><div class="jack b" data-id="cb_b"></div><span>CBB</span></div>
+                <div class="j-wrap"><div class="jack k" data-id="cb_n"></div><span>CBN</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="u-mod span2">
+            <div class="u-hdr">MULTIFUNCTION &amp; 3-PH WATTMETER</div>
+            <div class="u-body">
+              <div class="meter-screen" id="mf-box">
+                VLL: <b>400.0V</b> | IL: <b>1.80A</b> | f: <b>50.0Hz</b><br/>
+                3-PH P: <b>1.20kW</b> | Q: <b>0.32kVAR</b> | PF: <b>0.96</b><br/>
+                DC BUS: <b>240V (5A)</b> | STATE: <b>HEALTHY</b>
+              </div>
+              <div class="jacks">
+                <div class="j-wrap"><div class="jack r" data-id="w_r"></div><span>WR</span></div>
+                <div class="j-wrap"><div class="jack y" data-id="w_y"></div><span>WY</span></div>
+                <div class="j-wrap"><div class="jack b" data-id="w_b"></div><span>WB</span></div>
+                <div class="j-wrap"><div class="jack k" data-id="w_n"></div><span>WN</span></div>
+                <div class="j-wrap"><div class="jack g" data-id="w_e"></div><span>PE</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="u-mod">
+            <div class="u-hdr">MAGNETIC CONTACTOR &amp; DOL</div>
+            <div class="u-body">
+              <div class="led-box">
+                <div class="led-val" id="d-dol">DOL RUN</div>
+                <div class="led-sub">KM COIL</div>
+              </div>
+              <div style="display:flex;gap:5px">
+                <button type="button" class="btn-push btn-go" id="btn-dol-on" title="DOL Start">I</button>
+                <button type="button" class="btn-push btn-stp" id="btn-dol-off" title="DOL Stop">O</button>
+              </div>
+              <div class="jacks">
+                <div class="j-wrap"><div class="jack r" data-id="km_l1"></div><span>L1</span></div>
+                <div class="j-wrap"><div class="jack y" data-id="km_l2"></div><span>L2</span></div>
+                <div class="j-wrap"><div class="jack b" data-id="km_l3"></div><span>L3</span></div>
+                <div class="j-wrap"><div class="jack k" data-id="km_coil"></div><span>A1</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="u-mod">
+            <div class="u-hdr">VARIOUS SWITCHING UNIT</div>
+            <div class="u-body">
+              <div class="breaker-row">
+                <div class="cb-unit closed" id="sw-s1" title="Switch 1">
+                  <div class="cb-lever"></div>
+                  <div class="cb-txt on" id="sw-s1-t">SW1</div>
+                </div>
+                <div class="cb-unit closed" id="sw-s2" title="Switch 2">
+                  <div class="cb-lever"></div>
+                  <div class="cb-txt on" id="sw-s2-t">SW2</div>
+                </div>
+              </div>
+              <div class="jacks">
+                <div class="j-wrap"><div class="jack r" data-id="vs_1"></div><span>VS1</span></div>
+                <div class="j-wrap"><div class="jack y" data-id="vs_2"></div><span>VS2</span></div>
+                <div class="j-wrap"><div class="jack b" data-id="vs_3"></div><span>VS3</span></div>
+                <div class="j-wrap"><div class="jack g" data-id="vs_4"></div><span>VS4</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOWER DECK -->
+      <section class="cabinet-deck">
+        <div class="lower-grid">
+          <!-- Key Lock / MCCB / RCCB / E-Stop -->
+          <div class="l-mod">
+            <div class="l-hdr">KEY LOCK / MCCB / RCCB</div>
+            <div class="l-body">
+              <div class="pu-flex">
+                <div class="pu-stack">
+                  <div class="pilot g on" id="l-mccb"></div>
+                  <span style="font-size:7px;font-weight:800">MCCB</span>
+                  <div class="pilot g on" id="l-rccb"></div>
+                  <span style="font-size:7px;font-weight:800">RCCB</span>
+                </div>
+                <div class="pu-stack">
+                  <button type="button" class="btn-key" id="btn-key">KEY: ON</button>
+                  <div style="display:flex;gap:4px">
+                    <button type="button" class="btn-push btn-go" id="btn-on">I</button>
+                    <button type="button" class="btn-push btn-stp" id="btn-off">O</button>
+                  </div>
+                </div>
+                <div class="pu-stack">
+                  <button type="button" class="btn-estop" id="btn-estop">STOP</button>
+                  <span style="font-size:7px;font-weight:800">E-STOP</span>
+                </div>
+              </div>
+              <div class="jacks">
+                <div class="j-wrap"><div class="jack r" data-id="p_r"></div><span>R</span></div>
+                <div class="j-wrap"><div class="jack y" data-id="p_y"></div><span>Y</span></div>
+                <div class="j-wrap"><div class="jack b" data-id="p_b"></div><span>B</span></div>
+                <div class="j-wrap"><div class="jack k" data-id="p_n"></div><span>N</span></div>
+                <div class="j-wrap"><div class="jack g" data-id="p_pe"></div><span>PE</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AC & DC Power Supply -->
+          <div class="l-mod">
+            <div class="l-hdr">AC (0-240/415V 5A) &amp; DC (0-240V 5A)</div>
+            <div class="l-body">
+              <div class="ac-flex">
+                <div class="knob-wrap">
+                  <span style="font-size:7.5px;font-weight:800">VAR AC (415V)</span>
+                  <div class="knob" id="ac-knob">
+                    <div class="knob-ptr" id="ac-ptr"></div>
+                    <div class="knob-cap"></div>
+                  </div>
+                  <div class="knob-read" id="ac-read">400V AC</div>
+                  <input type="number" class="volt-input" id="ac-input" min="0" max="415" step="1" value="400" title="Type AC voltage (0-415V)" />
+                </div>
+                <div class="knob-wrap">
+                  <span style="font-size:7.5px;font-weight:800">VAR DC (240V)</span>
+                  <div class="knob" id="dc-knob">
+                    <div class="knob-ptr" id="dc-ptr"></div>
+                    <div class="knob-cap"></div>
+                  </div>
+                  <div class="knob-read" id="dc-read">240V DC</div>
+                  <input type="number" class="volt-input" id="dc-input" min="0" max="240" step="1" value="240" title="Type DC voltage (0-240V)" />
+                </div>
+                <div class="jacks" style="flex-direction:column;gap:3px;width:auto">
+                  <div class="j-wrap" style="flex-direction:row;gap:3px"><div class="jack r" data-id="s_415"></div><span>415V</span></div>
+                  <div class="j-wrap" style="flex-direction:row;gap:3px"><div class="jack y" data-id="s_240"></div><span>240V</span></div>
+                  <div class="j-wrap" style="flex-direction:row;gap:3px"><div class="jack r" data-id="s_dcp"></div><span>DC+</span></div>
+                  <div class="j-wrap" style="flex-direction:row;gap:3px"><div class="jack k" data-id="s_dcn"></div><span>DC-</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Line Voltage Selector -->
+          <div class="l-mod">
+            <div class="l-hdr">LINE VOLTAGE SELECTOR</div>
+            <div class="l-body">
+              <div class="ac-flex">
+                <div class="knob-wrap">
+                  <div class="sel-rotary" id="line-sel-knob" title="Click to cycle Line Voltage Selection"></div>
+                  <span style="font-size:7.5px;font-weight:800" id="line-sel-lbl">415V 3-PH</span>
+                </div>
+                <div class="jacks" style="flex-direction:column;gap:4px;width:auto">
+                  <div class="j-wrap" style="flex-direction:row;gap:3px"><div class="jack r" data-id="lv_1"></div><span>L1</span></div>
+                  <div class="j-wrap" style="flex-direction:row;gap:3px"><div class="jack y" data-id="lv_2"></div><span>L2</span></div>
+                  <div class="j-wrap" style="flex-direction:row;gap:3px"><div class="jack b" data-id="lv_3"></div><span>L3</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RLC Load Bank with Clear R, C, L Symbols -->
+          <div class="l-mod">
+            <div class="l-hdr">LOAD BANK (252W-240V, 50Hz) • R / C / L SYMBOLS</div>
+            <div class="l-body">
+              <div class="rlc-bank-grid">
+                <!-- Resistive Load -->
+                <div class="rlc-col">
+                  <div class="rlc-title">
+                    <svg width="24" height="12" viewBox="0 0 24 12" aria-label="Resistor Symbol">
+                      <polyline points="0,6 4,6 6,2 9,10 12,2 15,10 18,2 20,6 24,6" fill="none" stroke="#facc15" stroke-width="1.8"/>
+                    </svg>
+                    <span>RES (R)</span>
+                  </div>
+                  <div class="rlc-sw-row">
+                    <div class="load-step"><div class="toggle-sw r-sw on" data-w="84"></div><span>84W</span></div>
+                    <div class="load-step"><div class="toggle-sw r-sw on" data-w="84"></div><span>84W</span></div>
+                    <div class="load-step"><div class="toggle-sw r-sw on" data-w="84"></div><span>84W</span></div>
+                  </div>
+                </div>
+
+                <!-- Capacitive Load -->
+                <div class="rlc-col">
+                  <div class="rlc-title">
+                    <svg width="24" height="12" viewBox="0 0 24 12" aria-label="Capacitor Symbol">
+                      <line x1="0" y1="6" x2="10" y2="6" stroke="#38bdf8" stroke-width="1.8"/>
+                      <line x1="10" y1="1" x2="10" y2="11" stroke="#38bdf8" stroke-width="2"/>
+                      <line x1="14" y1="1" x2="14" y2="11" stroke="#38bdf8" stroke-width="2"/>
+                      <line x1="14" y1="6" x2="24" y2="6" stroke="#38bdf8" stroke-width="1.8"/>
+                    </svg>
+                    <span>CAP (C)</span>
+                  </div>
+                  <div class="rlc-sw-row">
+                    <div class="load-step"><div class="toggle-sw c-sw" data-var="50"></div><span>C1</span></div>
+                    <div class="load-step"><div class="toggle-sw c-sw" data-var="100"></div><span>C2</span></div>
+                  </div>
+                </div>
+
+                <!-- Inductive Load -->
+                <div class="rlc-col">
+                  <div class="rlc-title">
+                    <svg width="26" height="12" viewBox="0 0 26 12" aria-label="Inductor Symbol">
+                      <path d="M0,7 H3 C3,2 8,2 8,7 C8,2 13,2 13,7 C13,2 18,2 18,7 C18,2 23,2 23,7 H26" fill="none" stroke="#4ade80" stroke-width="1.7"/>
+                    </svg>
+                    <span>IND (L)</span>
+                  </div>
+                  <div class="rlc-sw-row">
+                    <div class="load-step"><div class="toggle-sw l-sw" data-var="60"></div><span>L1</span></div>
+                    <div class="load-step"><div class="toggle-sw l-sw" data-var="120"></div><span>L2</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="jacks">
+                <div class="j-wrap"><div class="jack r" data-id="ld_r"></div><span>R-LD</span></div>
+                <div class="j-wrap"><div class="jack y" data-id="ld_c"></div><span>C-LD</span></div>
+                <div class="j-wrap"><div class="jack b" data-id="ld_l"></div><span>L-LD</span></div>
+                <div class="j-wrap"><div class="jack k" data-id="ld_n"></div><span>N-LD</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Experiment Info / Terminal -->
+          <div class="l-mod">
+            <div class="l-hdr">EXPERIMENT GUIDE</div>
+            <div class="l-body">
+              <div style="background:#071120;border:1px solid #38bdf8;border-radius:3px;padding:5px;font-size:8.5px;line-height:1.35;color:#bae6fd" id="exp-note">
+                Select any experiment from top bar or wire jacks manually.
+              </div>
+              <div class="jacks">
+                <div class="j-wrap"><div class="jack r" data-id="t_1"></div><span>T1</span></div>
+                <div class="j-wrap"><div class="jack g" data-id="t_2"></div><span>T2</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="log-bar">
+        <span id="t-line1">EXPERIMENT: CUSTOM / MANUAL WIRING</span>
+        <span id="t-line2">WIRES: 0 | LOAD: 252W</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const bench = document.getElementById("bench");
+    const svg = document.getElementById("wire-svg");
+    const expSel = document.getElementById("exp-preset");
+    const tmsSel = document.getElementById("tms-val");
+    const acKnob = document.getElementById("ac-knob");
+    const dcKnob = document.getElementById("dc-knob");
+    const acInput = document.getElementById("ac-input");
+    const dcInput = document.getElementById("dc-input");
+
+    let keyUnlocked = true;
+    let powerOn = true;
+    let estopOn = false;
+    let cb1On = true;
+    let cb2On = true;
+    let sw1On = true;
+    let sw2On = true;
+    let dolRunning = true;
+    let acVolt = 400;
+    let dcVolt = 240;
+    let lineSelIdx = 0;
+    let selectedJack = null;
+    let activeWireHex = "#ef4444";
+    let activePhaseCode = "R";
+    let wires = [];
+
+    const lineSelModes = ["415V 3-PH", "240V 1-PH", "220V BUS", "110V AUX"];
+    const expNotes = {
+      custom: "Manual wiring active. Pick R/Y/B/N/G wire color and click two jacks.",
+      oc: "Overcurrent test: compares line current against pickup & IDMT trip curve.",
+      uvov: "Under/Over voltage test: adjust AC knob or type voltage below 190V / above 430V.",
+      ufof: "Frequency protection test: monitors 50Hz system stability & trip threshold.",
+      pf: "Phase fault test: detects phase loss / unbalance across R-Y-B.",
+      ol: "Overload test: switch on R/C/L bank loads to observe current rise.",
+      th: "Thermal protection test: tracks thermal accumulation & trip indicator.",
+      fuse: "Fuse protection test: checks Cartridge & HRC fuse continuity under fault.",
+      dist: "Power distribution test: traces source -> busbar (4EA) -> feeder.",
+      dist_prot: "Distribution w/ protection: trips breaker on abnormal fault condition.",
+      bus: "Busbar system (4EA): checks R, Y, B, N busbar continuity & jacks.",
+      timer: "Time-based switching: tests timer delay & DOL contactor coil operation."
+    };
+
+    document.querySelectorAll(".phase-dot").forEach((dot) => {
+      dot.onclick = () => {
+        document.querySelectorAll(".phase-dot").forEach((d) => d.classList.remove("active"));
+        dot.classList.add("active");
+        activeWireHex = dot.dataset.hex;
+        activePhaseCode = dot.dataset.phase;
+        document.getElementById("status-text").textContent = `Wire color set to ${activePhaseCode} (${activeWireHex}).`;
+        simulate();
+      };
+    });
+
+    function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+    function bindRotary(knobEl, ptrEl, maxV, getV, setV, inputEl, fmtLabel) {
+      let dragging = false, startY = 0, startPct = 0;
+      function applyVoltage(v, syncInput = true) {
+        const val = clamp(Math.round(Number(v) || 0), 0, maxV);
+        setV(val);
+        const pct = (val / maxV) * 100;
+        const angle = -135 + (pct / 100) * 270;
+        ptrEl.style.transform = `rotate(${angle}deg)`;
+        knobEl.nextElementSibling.textContent = fmtLabel(val);
+        if (syncInput && document.activeElement !== inputEl) inputEl.value = String(val);
+        simulate();
+      }
+      knobEl.addEventListener("pointerdown", (e) => {
+        dragging = true; startY = e.clientY; startPct = (getV() / maxV) * 100;
+        knobEl.setPointerCapture?.(e.pointerId); e.preventDefault();
+      });
+      knobEl.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const nextPct = clamp(startPct + ((startY - e.clientY) / 110) * 100, 0, 100);
+        applyVoltage((nextPct / 100) * maxV, true);
+      });
+      knobEl.addEventListener("pointerup", () => { dragging = false; });
+      knobEl.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        applyVoltage(getV() + (e.deltaY < 0 ? 5 : -5), true);
+      }, { passive: false });
+      inputEl.addEventListener("input", () => {
+        if (inputEl.value === "") return;
+        applyVoltage(parseFloat(inputEl.value), false);
+      });
+      inputEl.addEventListener("blur", () => { applyVoltage(parseFloat(inputEl.value) || 0, true); });
+      applyVoltage(getV(), true);
+    }
+
+    bindRotary(acKnob, document.getElementById("ac-ptr"), 415, () => acVolt, (v) => { acVolt = v; }, acInput, (v) => `${v}V AC`);
+    bindRotary(dcKnob, document.getElementById("dc-ptr"), 240, () => dcVolt, (v) => { dcVolt = v; }, dcInput, (v) => `${v}V DC`);
+
+    function bindLever(el, txtEl, getter, setter, labelOn, labelOff) {
+      el.onclick = () => {
+        setter(!getter());
+        const on = getter();
+        el.classList.toggle("closed", on);
+        txtEl.textContent = on ? labelOn : labelOff;
+        txtEl.className = `cb-txt ${on ? "on" : "off"}`;
+        simulate();
+      };
+    }
+    bindLever(document.getElementById("cb-1"), document.getElementById("cb-1-t"), () => cb1On, (v) => { cb1On = v; }, "CB1 ON", "CB1 TRIP");
+    bindLever(document.getElementById("cb-2"), document.getElementById("cb-2-t"), () => cb2On, (v) => { cb2On = v; }, "CB2 ON", "CB2 TRIP");
+    bindLever(document.getElementById("sw-s1"), document.getElementById("sw-s1-t"), () => sw1On, (v) => { sw1On = v; }, "SW1 ON", "SW1 OFF");
+    bindLever(document.getElementById("sw-s2"), document.getElementById("sw-s2-t"), () => sw2On, (v) => { sw2On = v; }, "SW2 ON", "SW2 OFF");
+
+    document.querySelectorAll(".toggle-sw").forEach((sw) => {
+      sw.onclick = () => { sw.classList.toggle("on"); simulate(); };
+    });
+
+    document.getElementById("btn-key").onclick = function () {
+      keyUnlocked = !keyUnlocked;
+      this.textContent = keyUnlocked ? "KEY: ON" : "KEY: LOCK";
+      if (!keyUnlocked) powerOn = false;
+      simulate();
+    };
+    document.getElementById("btn-on").onclick = () => { if (keyUnlocked && !estopOn) { powerOn = true; simulate(); } };
+    document.getElementById("btn-off").onclick = () => { powerOn = false; simulate(); };
+    document.getElementById("btn-estop").onclick = function () {
+      estopOn = !estopOn;
+      this.classList.toggle("active", estopOn);
+      if (estopOn) powerOn = false;
+      simulate();
+    };
+    document.getElementById("btn-dol-on").onclick = () => { dolRunning = true; simulate(); };
+    document.getElementById("btn-dol-off").onclick = () => { dolRunning = false; simulate(); };
+
+    document.getElementById("line-sel-knob").onclick = function () {
+      lineSelIdx = (lineSelIdx + 1) % lineSelModes.length;
+      this.style.transform = `rotate(${lineSelIdx * 45}deg)`;
+      document.getElementById("line-sel-lbl").textContent = lineSelModes[lineSelIdx];
+      simulate();
+    };
+
+    function centerOf(el) {
+      const bRect = bench.getBoundingClientRect();
+      const jRect = el.getBoundingClientRect();
+      return { x: jRect.left - bRect.left + jRect.width / 2, y: jRect.top - bRect.top + jRect.height / 2 };
+    }
+
+    function renderWires() {
+      svg.innerHTML = "";
+      wires.forEach((w, idx) => {
+        const a = document.querySelector(`.jack[data-id="${w.from}"]`);
+        const b = document.querySelector(`.jack[data-id="${w.to}"]`);
+        if (!a || !b) return;
+        const p1 = centerOf(a), p2 = centerOf(b);
+        const sag = Math.min(85, Math.abs(p2.x - p1.x) * 0.25 + 22);
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M ${p1.x} ${p1.y} Q ${(p1.x + p2.x) / 2} ${Math.max(p1.y, p2.y) + sag} ${p2.x} ${p2.y}`);
+        path.setAttribute("stroke", w.color);
+        path.setAttribute("class", "wire-line");
+        path.title = `Phase ${w.phase || "R"} wire — click to remove`;
+        path.onclick = () => { wires.splice(idx, 1); renderWires(); simulate(); };
+        svg.appendChild(path);
+      });
+    }
+
+    document.querySelectorAll(".jack").forEach((j) => {
+      j.onclick = () => {
+        const id = j.dataset.id;
+        if (!selectedJack) {
+          selectedJack = id;
+          j.classList.add("sel");
+          document.getElementById("status-text").textContent = `Selected [${id}] with ${activePhaseCode} wire — click target jack.`;
+        } else if (selectedJack === id) {
+          j.classList.remove("sel");
+          selectedJack = null;
+        } else {
+          document.querySelector(`.jack[data-id="${selectedJack}"]`)?.classList.remove("sel");
+          const exists = wires.findIndex(w => (w.from === selectedJack && w.to === id) || (w.from === id && w.to === selectedJack));
+          if (exists >= 0) wires.splice(exists, 1);
+          else wires.push({ from: selectedJack, to: id, color: activeWireHex, phase: activePhaseCode });
+          selectedJack = null;
+          renderWires();
+          simulate();
+        }
+      };
+    });
+
+    function simulate() {
+      const exp = expSel.value;
+      const tms = parseFloat(tmsSel.value) || 0.2;
+      const resW = Array.from(document.querySelectorAll(".r-sw.on")).reduce((s, el) => s + (parseFloat(el.dataset.w) || 0), 0);
+      const capVar = Array.from(document.querySelectorAll(".c-sw.on")).reduce((s, el) => s + (parseFloat(el.dataset.var) || 0), 0);
+      const indVar = Array.from(document.querySelectorAll(".l-sw.on")).reduce((s, el) => s + (parseFloat(el.dataset.var) || 0), 0);
+
+      let mult = 1.0, freq = 50.0, isTripExp = false;
+      if (exp === "oc" || exp === "ol") { mult = 2.6; isTripExp = true; }
+      else if (exp === "pf") { mult = 2.1; isTripExp = true; }
+      else if (exp === "th") { mult = 1.9; isTripExp = true; }
+      else if (exp === "fuse") { mult = 6.5; isTripExp = true; }
+      else if (exp === "ufof") { freq = 47.2; }
+      else if (exp === "dist_prot") { mult = 3.0; isTripExp = true; }
+
+      if (powerOn && cb1On && isTripExp) {
+        cb2On = false;
+        document.getElementById("cb-2").classList.remove("closed");
+        document.getElementById("cb-2-t").textContent = "CB2 TRIP";
+        document.getElementById("cb-2-t").className = "cb-txt off";
+      }
+
+      const busLive = powerOn && cb1On;
+      const fdrLive = busLive && cb2On && sw1On;
+      const acOutV = !busLive ? 0 : (exp === "uvov" ? +(acVolt * 0.65).toFixed(1) : +acVolt.toFixed(1));
+      const dcOutV = !powerOn ? 0 : +dcVolt.toFixed(1);
+      const baseAmp = Math.max(0.25, (resW + indVar * 0.4) / Math.max(120, acVolt || 240));
+      const acOutI = !fdrLive ? 0 : +(baseAmp * mult).toFixed(2);
+      const dcOutI = !powerOn ? 0 : +(dcOutV / 530).toFixed(2);
+      const tripSec = isTripExp ? +(tms * (0.14 / (Math.pow(Math.max(1.15, mult), 0.02) - 1))).toFixed(3) : 0;
+
+      document.getElementById("d-acv").textContent = `${acOutV.toFixed(1)}V`;
+      document.getElementById("d-aci").textContent = `${acOutI.toFixed(2).padStart(5, "0")}A`;
+      document.getElementById("d-dcv").textContent = `${dcOutV.toFixed(1)}V`;
+      document.getElementById("d-dci").textContent = `${dcOutI.toFixed(2).padStart(5, "0")}A`;
+      document.getElementById("d-frq").textContent = `${busLive ? freq.toFixed(1) : "00.0"}Hz`;
+      document.getElementById("d-phs").textContent = exp === "pf" ? "FLT-PH" : (busLive ? "OK-3P" : "OFF");
+      document.getElementById("d-trip").textContent = isTripExp ? `${tripSec.toFixed(2)}s` : "00.00s";
+      document.getElementById("d-tmr").textContent = exp === "timer" ? "03.5s" : (isTripExp ? `${tripSec.toFixed(1)}s` : "00.0s");
+      document.getElementById("d-fuse").textContent = exp === "fuse" ? "BLOWN" : "INTACT";
+      document.getElementById("d-dol").textContent = fdrLive && dolRunning ? "DOL RUN" : "DOL STOP";
+
+      document.getElementById("bus-r-st").textContent = busLive ? "LIVE" : "OFF";
+      document.getElementById("bus-y-st").textContent = busLive && exp !== "pf" ? "LIVE" : "OFF";
+      document.getElementById("bus-b-st").textContent = busLive ? "LIVE" : "OFF";
+      document.getElementById("bus-n-st").textContent = busLive ? "RET" : "OPEN";
+
+      document.getElementById("p-ok").classList.toggle("on", fdrLive && !isTripExp);
+      document.getElementById("p-th").classList.toggle("on", exp === "th" || exp === "ol");
+      document.getElementById("p-thm-m").classList.toggle("on", exp === "th" || exp === "ol");
+      document.getElementById("p-tm").classList.toggle("on", exp === "timer");
+      document.getElementById("p-rl").classList.toggle("on", isTripExp);
+      document.getElementById("p-fus-c").classList.toggle("on", exp !== "fuse");
+      document.getElementById("p-fus-h").classList.toggle("on", exp !== "fuse");
+      document.getElementById("l-mccb").classList.toggle("on", keyUnlocked && !estopOn);
+      document.getElementById("l-rccb").classList.toggle("on", powerOn && exp !== "pf");
+
+      const kw = +((acOutV * acOutI * 0.94) / 1000).toFixed(2);
+      const kvar = +(((indVar - capVar) * (fdrLive ? 1 : 0)) / 1000).toFixed(2);
+      document.getElementById("mf-box").innerHTML =
+        `VLL: <b>${acOutV.toFixed(1)}V</b> | IL: <b>${acOutI.toFixed(2)}A</b> | f: <b>${busLive ? freq.toFixed(1) : "0.0"}Hz</b><br/>` +
+        `3-PH P: <b>${kw.toFixed(2)}kW</b> | Net Q: <b>${kvar.toFixed(2)}kVAR</b> | SEL: <b>${lineSelModes[lineSelIdx]}</b><br/>` +
+        `DC BUS: <b>${dcOutV.toFixed(0)}V (${dcOutI.toFixed(2)}A)</b> | STATE: <b>${isTripExp ? "TRIPPED" : "HEALTHY"}</b>`;
+
+      document.getElementById("exp-note").textContent = expNotes[exp] || expNotes.custom;
+      document.getElementById("system-pill").textContent =
+        `KEY: ${keyUnlocked ? "ON" : "LOCK"} | POWER: ${powerOn ? "ON" : "OFF"} | WIRE: ${activePhaseCode}`;
+      document.getElementById("t-line1").textContent =
+        `EXP: ${exp.toUpperCase()} | R=${resW}W, C=${capVar}VAR, L=${indVar}VAR | TRIP=${isTripExp ? tripSec + "s" : "NONE"}`;
+      document.getElementById("t-line2").textContent = `PATCH CORDS: ${wires.length} | AC: ${acVolt}V | DC: ${dcVolt}V`;
+    }
+
+    document.getElementById("btn-reset-all").onclick = () => {
+      if (estopOn) return;
+      keyUnlocked = true; powerOn = true; cb1On = true; cb2On = true; sw1On = true; sw2On = true;
+      expSel.value = "custom";
+      ["cb-1", "cb-2", "sw-s1", "sw-s2"].forEach((id) => document.getElementById(id).classList.add("closed"));
+      document.getElementById("cb-1-t").textContent = "CB1 ON"; document.getElementById("cb-1-t").className = "cb-txt on";
+      document.getElementById("cb-2-t").textContent = "CB2 ON"; document.getElementById("cb-2-t").className = "cb-txt on";
+      document.getElementById("sw-s1-t").textContent = "SW1 ON"; document.getElementById("sw-s1-t").className = "cb-txt on";
+      document.getElementById("sw-s2-t").textContent = "SW2 ON"; document.getElementById("sw-s2-t").className = "cb-txt on";
+      simulate();
+    };
+    document.getElementById("btn-clear-wires").onclick = () => { wires = []; renderWires(); simulate(); };
+    expSel.onchange = simulate;
+    tmsSel.onchange = simulate;
+    window.onresize = renderWires;
+    simulate();
+  </script>
+</body>
+</html>

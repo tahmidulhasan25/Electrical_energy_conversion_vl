@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Industrial Automation Trainer (PLC / Star-Delta / VFD)</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+body { background: #141d2b; color: #f8fafc; font-family: 'Segoe UI', Arial, sans-serif; min-height: 100vh; }
+.topbar { background: #090e17; border-bottom: 1px solid #334155; padding: 8px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.topbar-left { display: flex; align-items: center; gap: 8px; }
+.badge { background: #0284c7; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; }
+.topbar h1 { font-size: 14px; font-weight: 700; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+button, a.nav-btn { background: #1e293b; color: #f8fafc; border: 1px solid #475569; padding: 5px 9px; border-radius: 4px; font-size: 11px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.btn-green { background: #15803d; border-color: #22c55e; }
+.btn-red { background: #991b1b; border-color: #ef4444; }
+.btn-blue { background: #0369a1; border-color: #38bdf8; }
+.rybng-picker { display: flex; align-items: center; gap: 4px; background: #1e293b; border: 1px solid #475569; padding: 3px 7px; border-radius: 4px; font-size: 10px; font-weight: 800; }
+.phase-dot { width: 17px; height: 17px; border-radius: 50%; border: 2px solid #0f172a; color: #fff; font-size: 8px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.phase-dot.y { color: #0f172a; }
+.phase-dot.active { outline: 2px solid #fff; transform: scale(1.15); }
+.workbench { padding: 14px; display: flex; justify-content: center; }
+.bench { position: relative; width: 1320px; max-width: 100%; background: #cfd5dc; border: 6px solid #8b97a6; border-radius: 8px; padding: 10px; color: #0f172a; }
+.wire-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+.wire-line { fill: none; stroke-width: 4; stroke-linecap: round; pointer-events: stroke; cursor: pointer; }
+.deck { background: #1e6cb0; color: #fff; border: 2px solid #e2e8f0; border-radius: 5px; padding: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (max-width: 900px) { .deck { grid-template-columns: 1fr; } }
+.mod { background: #145085; border: 1px solid #cbd5e1; border-radius: 4px; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+.mod-t { font-size: 10px; font-weight: 900; text-align: center; text-transform: uppercase; }
+.knob { width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #334155, #090d16); border: 3px dashed #cbd5e1; position: relative; cursor: ns-resize; margin: 0 auto; }
+.knob-ptr { position: absolute; top: 3px; left: 50%; width: 3px; height: 13px; background: #fff; margin-left: -1.5px; transform-origin: 50% 23px; transform: rotate(-135deg); }
+.num-in { width: 72px; padding: 2px 5px; border-radius: 3px; border: 1px solid #38bdf8; background: #090d16; color: #38bdf8; font-family: monospace; font-size: 11px; text-align: center; }
+.screen { background: #071120; color: #7dd3fc; border: 1px solid #38bdf8; border-radius: 4px; padding: 8px; font-family: monospace; font-size: 11.5px; line-height: 1.5; }
+.jacks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.j-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 8px; font-weight: 800; }
+.jack { width: 14px; height: 14px; border-radius: 50%; background: #090d16; border: 2.5px solid #e2e8f0; cursor: crosshair; }
+.jack.sel { outline: 2px solid #38bdf8; }
+</style>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-left">
+  <span class="badge">AUTO LAB</span>
+  <h1>Industrial Automation &amp; PLC / Star-Delta Trainer</h1>
+</div>
+<div class="controls">
+  <div class="rybng-picker" id="rybng-picker">
+    <span>WIRE:</span>
+    <button type="button" class="phase-dot r active" data-phase="R" data-hex="#ef4444" style="background:#ef4444">R</button>
+    <button type="button" class="phase-dot y" data-phase="Y" data-hex="#eab308" style="background:#eab308">Y</button>
+    <button type="button" class="phase-dot b" data-phase="B" data-hex="#3b82f6" style="background:#3b82f6">B</button>
+    <button type="button" class="phase-dot n" data-phase="N" data-hex="#1e293b" style="background:#1e293b">N</button>
+    <button type="button" class="phase-dot g" data-phase="G" data-hex="#22c55e" style="background:#22c55e">G</button>
+  </div>
+  <button type="button" id="btn-run" class="btn-green">START</button>
+  <button type="button" id="btn-stop" class="btn-red">STOP</button>
+  <button type="button" id="btn-clear" class="btn-red">Clear Wires</button>
+  <a href="switchgear-sb-p902.html" class="nav-btn btn-blue">SB-P902 / SB-801</a>
+  <a href="high-voltage.html" class="nav-btn btn-blue">High Voltage</a>
+  <a href="index.html" class="nav-btn">← SB-705</a>
+</div>
+</header>
+
+<main class="workbench">
+<div class="bench" id="bench">
+  <svg class="wire-svg" id="wire-svg"></svg>
+  <div class="deck">
+    <div class="mod">
+      <div class="mod-t">VFD FREQUENCY / TIMER KNOB</div>
+      <div style="display:flex;justify-content:space-around;align-items:center">
+        <div style="text-align:center">
+          <div class="knob" id="k-hz"><div class="knob-ptr" id="p-hz"></div></div>
+          <div style="font-size:8px;font-weight:800;margin-top:3px">FREQ (0-60Hz)</div>
+          <input type="number" class="num-in" id="i-hz" min="0" max="60" value="50" />
+        </div>
+        <div style="text-align:center">
+          <div class="knob" id="k-tmr"><div class="knob-ptr" id="p-tmr"></div></div>
+          <div style="font-size:8px;font-weight:800;margin-top:3px">DELAY (1-20s)</div>
+          <input type="number" class="num-in" id="i-tmr" min="1" max="20" value="5" />
+        </div>
+      </div>
+      <div class="jacks">
+        <div class="j-wrap"><div class="jack" data-id="i0"></div><span>I0.0</span></div>
+        <div class="j-wrap"><div class="jack" data-id="i1"></div><span>I0.1</span></div>
+        <div class="j-wrap"><div class="jack" data-id="sens"></div><span>PROX</span></div>
+      </div>
+    </div>
+
+    <div class="mod">
+      <div class="mod-t">PLC &amp; STAR-DELTA STATUS</div>
+      <div class="screen" id="plc-scr">Ready...</div>
+      <div class="jacks">
+        <div class="j-wrap"><div class="jack" data-id="q0"></div><span>Q0.0</span></div>
+        <div class="j-wrap"><div class="jack" data-id="q1"></div><span>STAR</span></div>
+        <div class="j-wrap"><div class="jack" data-id="q2"></div><span>DELTA</span></div>
+      </div>
+    </div>
+
+    <div class="mod">
+      <div class="mod-t">ELAPSED TIME &amp; MOTOR</div>
+      <label style="font-size:10px;font-weight:800">Elapsed Timer: <span id="el-lbl">0</span>s</label>
+      <input type="range" id="el-rng" min="0" max="20" step="0.5" value="0" />
+      <div class="screen" id="mtr-scr">Motor Idle</div>
+    </div>
+  </div>
+</div>
+</main>
+
+<script>
+const bench = document.getElementById("bench"), svg = document.getElementById("wire-svg");
+const elRng = document.getElementById("el-rng");
+let running = true, hz = 50, delayS = 5, wireHex = "#ef4444", selectedJack = null, wires = [];
+
+document.querySelectorAll(".phase-dot").forEach((d) => {
+  d.onclick = () => {
+    document.querySelectorAll(".phase-dot").forEach((x) => x.classList.remove("active"));
+    d.classList.add("active"); wireHex = d.dataset.hex;
+  };
+});
+
+function bindKnob(knob, ptr, input, minV, maxV, getV, setV) {
+  let drag = false, sy = 0, sp = 0;
+  function apply(v, sync = true) {
+    const val = Math.min(maxV, Math.max(minV, Number(v) || minV));
+    setV(val);
+    const pct = ((val - minV) / (maxV - minV)) * 100;
+    ptr.style.transform = `rotate(${-135 + (pct / 100) * 270}deg)`;
+    if (sync && document.activeElement !== input) input.value = String(val);
+    updateAuto();
+  }
+  knob.addEventListener("pointerdown", (e) => { drag = true; sy = e.clientY; sp = ((getV() - minV) / (maxV - minV)) * 100; knob.setPointerCapture?.(e.pointerId); });
+  knob.addEventListener("pointermove", (e) => { if (!drag) return; const p = Math.min(100, Math.max(0, sp + ((sy - e.clientY) / 100) * 100)); apply(minV + (p / 100) * (maxV - minV), true); });
+  knob.addEventListener("pointerup", () => { drag = false; });
+  knob.addEventListener("wheel", (e) => { e.preventDefault(); apply(getV() + (e.deltaY < 0 ? 1 : -1), true); }, { passive: false });
+  input.addEventListener("input", () => { if (input.value !== "") apply(parseFloat(input.value), false); });
+  input.addEventListener("blur", () => apply(parseFloat(input.value), true));
+  apply(getV(), true);
+}
+bindKnob(document.getElementById("k-hz"), document.getElementById("p-hz"), document.getElementById("i-hz"), 0, 60, () => hz, (v) => { hz = v; });
+bindKnob(document.getElementById("k-tmr"), document.getElementById("p-tmr"), document.getElementById("i-tmr"), 1, 20, () => delayS, (v) => { delayS = v; });
+
+function updateAuto() {
+  const t = parseFloat(elRng.value) || 0;
+  document.getElementById("el-lbl").textContent = String(t);
+  const isStar = running && t < delayS;
+  const isDelta = running && t >= delayS;
+  const rpm = !running ? 0 : Math.round((hz / 50) * 1440 * (isStar ? 0.65 : 1));
+  document.getElementById("plc-scr").innerHTML =
+    `STATE: <b>${!running ? 'STOPPED' : (isStar ? 'STAR TRANSITION' : 'DELTA FULL RUN')}</b><br>` +
+    `Q0.0 MAIN: <b>${running ? 1 : 0}</b> | Q0.1 STAR: <b>${isStar ? 1 : 0}</b> | Q0.2 DELTA: <b>${isDelta ? 1 : 0}</b><br>` +
+    `TIMER SET: <b>${delayS}s</b> | ELAPSED: <b>${t}s</b>`;
+  document.getElementById("mtr-scr").innerHTML =
+    `SPEED: <b>${rpm} RPM</b><br>VFD FREQ: <b>${running ? hz : 0} Hz</b><br>WIRES: <b>${wires.length}</b>`;
+}
+
+document.getElementById("btn-run").onclick = () => { running = true; updateAuto(); };
+document.getElementById("btn-stop").onclick = () => { running = false; elRng.value = 0; updateAuto(); };
+elRng.oninput = updateAuto;
+
+function renderWires() {
+  svg.innerHTML = "";
+  const bRect = bench.getBoundingClientRect();
+  wires.forEach((w, i) => {
+    const a = document.querySelector(`.jack[data-id="${w.from}"]`), b = document.querySelector(`.jack[data-id="${w.to}"]`);
+    if (!a || !b) return;
+    const r1 = a.getBoundingClientRect(), r2 = b.getBoundingClientRect();
+    const x1 = r1.left - bRect.left + r1.width / 2, y1 = r1.top - bRect.top + r1.height / 2;
+    const x2 = r2.left - bRect.left + r2.width / 2, y2 = r2.top - bRect.top + r2.height / 2;
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", `M ${x1} ${y1} Q ${(x1 + x2) / 2} ${Math.max(y1, y2) + 45} ${x2} ${y2}`);
+    path.setAttribute("stroke", w.color); path.setAttribute("class", "wire-line");
+    path.onclick = () => { wires.splice(i, 1); renderWires(); updateAuto(); };
+    svg.appendChild(path);
+  });
+}
+document.querySelectorAll(".jack").forEach((j) => {
+  j.onclick = () => {
+    const id = j.dataset.id;
+    if (!selectedJack) { selectedJack = id; j.classList.add("sel"); }
+    else if (selectedJack === id) { j.classList.remove("sel"); selectedJack = null; }
+    else { document.querySelector(`.jack[data-id="${selectedJack}"]`)?.classList.remove("sel"); wires.push({ from: selectedJack, to: id, color: wireHex }); selectedJack = null; renderWires(); updateAuto(); }
+  };
+});
+document.getElementById("btn-clear").onclick = () => { wires = []; renderWires(); updateAuto(); };
+window.onresize = renderWires;
+</script>
+</body>
+</html>
