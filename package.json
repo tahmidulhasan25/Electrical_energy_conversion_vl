@@ -1,24 +1,32 @@
 {
-  "name": "eecvl-windows",
+  "name": "corelab-electrical",
+  "productName": "CoreLab Electrical",
   "version": "1.0.0",
-  "description": "EECVL — Electrical Energy Conversion Virtual Lab (SB-705 & DL 30103) Windows Desktop App",
+  "description": "Industrial Virtual Laboratory Suite for Electrical Energy Conversion & Power Systems",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build-win": "electron-builder --win --x64"
-  },
-  "devDependencies": {
-    "electron": "^32.2.7",
-    "electron-builder": "^25.1.0"
+    "build:win": "electron-builder --win nsis portable"
   },
   "build": {
-    "appId": "com.eecvl.sb705.dl30103",
-    "productName": "EECVL Lab Simulator",
+    "appId": "com.corelab.electrical",
+    "productName": "CoreLab Electrical",
     "win": {
-      "target": "nsis"
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
     }
   },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  },
   "allowScripts": {
-    "electron@32.2.7": true
+    "electron@33.4.11": true
   }
 }
