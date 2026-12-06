@@ -1772,3 +1772,811 @@ body {
   font-size: 10px;
   color: #cbd5e1;
 }
+
+/* === CoreLab Electrical Lab Selector (LogicCraft Cream Theme) === */
+.cl-intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #F8F6F1;
+  color: #18181B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.cl-intro-overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cl-intro-window {
+  width: 100%;
+  max-width: 920px;
+  background: #FCFBF8;
+  border: 1px solid #E5E0D5;
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(24, 24, 27, 0.08);
+  overflow: hidden;
+}
+
+.cl-intro-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 28px;
+  border-bottom: 1px solid #EAE5DA;
+  background: #F5F2EB;
+}
+
+.cl-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cl-logo-box {
+  background: #18181B;
+  color: #F8F6F1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 7px 9px;
+  border-radius: 7px;
+}
+
+.cl-brand strong {
+  display: block;
+  font-size: 15px;
+  color: #18181B;
+}
+
+.cl-brand small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #71717A;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.cl-intro-body {
+  padding: 32px 36px;
+}
+
+.cl-pill {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: #991B1B;
+  background: #F3EFE6;
+  border: 1px solid #E4DDD0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.cl-hero-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 36px;
+  line-height: 1.15;
+  font-weight: 500;
+  color: #18181B;
+  margin: 0 0 12px;
+}
+
+.cl-hero-title em {
+  font-style: italic;
+  color: #B91C1C;
+}
+
+.cl-hero-desc {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #52525B;
+  max-width: 700px;
+  margin: 0 0 24px;
+}
+
+.cl-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.cl-eng-visual {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.cl-lab-choice {
+  text-align: left;
+  background: #F5F2EB;
+  border: 1.5px solid #DCD5C7;
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  color: #18181B;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cl-lab-choice:hover {
+  transform: translateY(-3px);
+  border-color: #B91C1C;
+  box-shadow: 0 10px 24px rgba(24, 24, 27, 0.08);
+}
+
+.cl-lab-choice h4 {
+  margin: 12px 0 6px;
+  font-size: 17px;
+  color: #18181B;
+}
+
+.cl-lab-choice p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #52525B;
+}
+
+.cl-btn-primary {
+  background: #B91C1C;
+  color: #FFFFFF;
+  border: none;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cl-btn-primary:hover {
+  background: #991B1B;
+}
+
+/* === Android Studio Style Multi-Step Intro Wizard (Cream Theme) === */
+.cl-wizard-layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  min-height: 430px;
+}
+
+.cl-wizard-sidebar {
+  background: #F3EFE6;
+  border-right: 1px solid #E5E0D5;
+  padding: 24px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cl-step-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #71717A;
+  border: 1px solid transparent;
+}
+
+.cl-step-nav-item.active {
+  background: #FCFBF8;
+  color: #18181B;
+  font-weight: 600;
+  border-color: #DCD5C7;
+  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.04);
+}
+
+.cl-step-nav-item.completed {
+  color: #15803D;
+}
+
+.cl-step-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  background: #E5E0D5;
+  color: #3F3F46;
+  flex-shrink: 0;
+}
+
+.cl-step-nav-item.active .cl-step-badge {
+  background: #B91C1C;
+  color: #FFFFFF;
+}
+
+.cl-step-nav-item.completed .cl-step-badge {
+  background: #DCFCE7;
+  color: #15803D;
+}
+
+.cl-wizard-content {
+  padding: 28px 34px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cl-wizard-pane {
+  display: none;
+  animation: clWizardFade 0.22s ease;
+}
+
+.cl-wizard-pane.active {
+  display: block;
+}
+
+@keyframes clWizardFade {
+  from { opacity: 0; transform: translateX(6px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.cl-creator-card {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  background: #F5F2EB;
+  border: 1px solid #E2DBD0;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 14px;
+}
+
+.cl-avatar-box {
+  width: 68px;
+  height: 68px;
+  border-radius: 14px;
+  background: #18181B;
+  color: #F8F6F1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, serif;
+  font-size: 24px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.cl-creator-meta h3 {
+  margin: 0 0 4px;
+  font-size: 19px;
+  color: #18181B;
+}
+
+.cl-creator-role {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: #B91C1C;
+  margin-bottom: 10px;
+  display: block;
+}
+
+.cl-creator-meta p {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #3F3F46;
+}
+
+.cl-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cl-tag-row span {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  background: #FCFBF8;
+  border: 1px solid #DCD5C7;
+  color: #27272A;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.cl-wizard-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 28px;
+  background: #F5F2EB;
+  border-top: 1px solid #E5E0D5;
+}
+
+.cl-footer-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.cl-btn-wizard {
+  background: #FCFBF8;
+  color: #18181B;
+  border: 1px solid #CFC8B8;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cl-btn-wizard:hover:not(:disabled) {
+  background: #EAE5DA;
+}
+
+.cl-btn-wizard:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.cl-lab-choice.selected {
+  border-color: #B91C1C;
+  background: #FFFDF9;
+  box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.15);
+}
+
+@media (max-width: 768px) {
+  .cl-wizard-layout {
+    grid-template-columns: 1fr;
+  }
+  .cl-wizard-sidebar {
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid #E5E0D5;
+  }
+  .cl-creator-card {
+    flex-direction: column;
+  }
+}
+
+/* === CoreLab Studio Theme & Floating Lab Dock === */
+body {
+  background: #14171c !important;
+  color: #f3f1ec !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.cl-studio-dock {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 9500;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.cl-dock-bar {
+  display: flex;
+  gap: 8px;
+  background: #1f242d;
+  border: 1px solid #343b48;
+  padding: 8px 10px;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.cl-dock-btn {
+  background: #2a313d;
+  color: #f8f6f1;
+  border: 1px solid #3e4756;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cl-dock-btn:hover {
+  background: #363f4e;
+}
+
+.cl-dock-btn.accent {
+  background: #b91c1c;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.cl-ai-panel {
+  width: 340px;
+  background: #fcfbf8;
+  color: #18181b;
+  border: 1px solid #dcd5c7;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+  display: none;
+}
+
+.cl-ai-panel.open {
+  display: block;
+}
+
+.cl-ai-header {
+  background: #f3efe6;
+  padding: 12px 14px;
+  border-bottom: 1px solid #e5e0d5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cl-ai-log {
+  padding: 12px 14px;
+  max-height: 190px;
+  overflow-y: auto;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #3f3f46;
+}
+
+.cl-ai-msg {
+  background: #f5f2eb;
+  border: 1px solid #e5e0d5;
+  padding: 8px 10px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.cl-ai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 14px 10px;
+}
+
+.cl-ai-chips button {
+  background: #f3efe6;
+  border: 1px solid #dcd5c7;
+  color: #18181b;
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.cl-ai-input-row {
+  display: flex;
+  gap: 6px;
+  padding: 10px 12px;
+  border-top: 1px solid #e5e0d5;
+  background: #f8f6f1;
+}
+
+.cl-ai-input-row input {
+  flex: 1;
+  border: 1px solid #cfc8b8;
+  border-radius: 7px;
+  padding: 7px 10px;
+  font-size: 12.5px;
+  background: #ffffff;
+  color: #18181b;
+}
+
+/* === CoreLab Wizard Pro Visual Polish === */
+.cl-intro-overlay {
+  background-color: #F6F3EC !important;
+  background-image: radial-gradient(#D8D1C3 1px, transparent 1px) !important;
+  background-size: 20px 20px !important;
+}
+
+.cl-intro-window {
+  max-width: 980px !important;
+  border: 1px solid #DED7C8 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 28px 70px rgba(24, 24, 27, 0.12), 0 4px 16px rgba(24, 24, 27, 0.04) !important;
+}
+
+.cl-wizard-sidebar {
+  background: linear-gradient(180deg, #F3EFE6 0%, #ECE6D8 100%) !important;
+  padding: 28px 20px !important;
+}
+
+.cl-step-nav-item {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cl-step-nav-item:hover {
+  background: rgba(252, 251, 248, 0.65);
+  color: #18181B;
+}
+
+.cl-gallery-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 18px !important;
+}
+
+.cl-eng-visual {
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #2A3441;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.cl-eng-visual svg {
+  display: block;
+  width: 100%;
+  height: 112px;
+}
+
+.cl-creator-card {
+  display: flex !important;
+  gap: 22px !important;
+  align-items: center !important;
+  background: linear-gradient(135deg, #FCFBF8 0%, #F3EFE6 100%) !important;
+  border: 1px solid #DCD4C4 !important;
+  border-radius: 16px !important;
+  padding: 22px 24px !important;
+  box-shadow: 0 10px 25px rgba(24, 24, 27, 0.05) !important;
+}
+
+.cl-creator-photo {
+  width: 108px;
+  height: 124px;
+  border-radius: 14px;
+  object-fit: cover;
+  object-position: center top;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 8px 20px rgba(24, 24, 27, 0.14);
+  flex-shrink: 0;
+}
+
+.cl-creator-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.cl-uni-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #FFFFFF;
+  border: 1px solid #E2DBD0;
+  padding: 6px 12px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  flex-shrink: 0;
+}
+
+.cl-uni-pill img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.cl-uni-pill div {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: #27272A;
+}
+
+.cl-uni-pill strong {
+  display: block;
+  color: #18181B;
+  font-size: 11.5px;
+}
+
+.cl-lab-choice {
+  position: relative;
+  padding: 18px !important;
+  border-radius: 14px !important;
+  background: #FCFBF8 !important;
+}
+
+.cl-lab-choice.selected {
+  border: 2px solid #B91C1C !important;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FDF8F6 100%) !important;
+  box-shadow: 0 12px 28px rgba(185, 28, 28, 0.12) !important;
+}
+
+.cl-selected-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: #B91C1C;
+  color: #FFFFFF;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 4px 9px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(185, 28, 28, 0.3);
+}
+
+.cl-lab-coming {
+  opacity: 0.72;
+  cursor: default !important;
+  border-style: dashed !important;
+}
+
+@media (max-width: 768px) {
+  .cl-gallery-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .cl-creator-card {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+  .cl-creator-top {
+    flex-direction: column;
+  }
+}
+EOFcat <<'EOF' >> style.css
+
+/* === CoreLab Wizard Pro Visual Polish === */
+.cl-intro-overlay {
+  background-color: #F6F3EC !important;
+  background-image: radial-gradient(#D8D1C3 1px, transparent 1px) !important;
+  background-size: 20px 20px !important;
+}
+
+.cl-intro-window {
+  max-width: 980px !important;
+  border: 1px solid #DED7C8 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 28px 70px rgba(24, 24, 27, 0.12), 0 4px 16px rgba(24, 24, 27, 0.04) !important;
+}
+
+.cl-wizard-sidebar {
+  background: linear-gradient(180deg, #F3EFE6 0%, #ECE6D8 100%) !important;
+  padding: 28px 20px !important;
+}
+
+.cl-step-nav-item {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cl-step-nav-item:hover {
+  background: rgba(252, 251, 248, 0.65);
+  color: #18181B;
+}
+
+.cl-gallery-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 18px !important;
+}
+
+.cl-eng-visual {
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #2A3441;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.cl-eng-visual svg {
+  display: block;
+  width: 100%;
+  height: 112px;
+}
+
+.cl-creator-card {
+  display: flex !important;
+  gap: 22px !important;
+  align-items: center !important;
+  background: linear-gradient(135deg, #FCFBF8 0%, #F3EFE6 100%) !important;
+  border: 1px solid #DCD4C4 !important;
+  border-radius: 16px !important;
+  padding: 22px 24px !important;
+  box-shadow: 0 10px 25px rgba(24, 24, 27, 0.05) !important;
+}
+
+.cl-creator-photo {
+  width: 108px;
+  height: 124px;
+  border-radius: 14px;
+  object-fit: cover;
+  object-position: center top;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 8px 20px rgba(24, 24, 27, 0.14);
+  flex-shrink: 0;
+}
+
+.cl-creator-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.cl-uni-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #FFFFFF;
+  border: 1px solid #E2DBD0;
+  padding: 6px 12px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  flex-shrink: 0;
+}
+
+.cl-uni-pill img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.cl-uni-pill div {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: #27272A;
+}
+
+.cl-uni-pill strong {
+  display: block;
+  color: #18181B;
+  font-size: 11.5px;
+}
+
+.cl-lab-choice {
+  position: relative;
+  padding: 18px !important;
+  border-radius: 14px !important;
+  background: #FCFBF8 !important;
+}
+
+.cl-lab-choice.selected {
+  border: 2px solid #B91C1C !important;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FDF8F6 100%) !important;
+  box-shadow: 0 12px 28px rgba(185, 28, 28, 0.12) !important;
+}
+
+.cl-selected-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: #B91C1C;
+  color: #FFFFFF;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 4px 9px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(185, 28, 28, 0.3);
+}
+
+.cl-lab-coming {
+  opacity: 0.72;
+  cursor: default !important;
+  border-style: dashed !important;
+}
+
+@media (max-width: 768px) {
+  .cl-gallery-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .cl-creator-card {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+  .cl-creator-top {
+    flex-direction: column;
+  }
+}
