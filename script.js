@@ -1560,3 +1560,707 @@ for (const k of Object.keys(nodeVoltages)) {
 }
 return nodeVoltages;
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  const overlay = document.getElementById("lab-selector-overlay");
+  if (!overlay) return;
+
+  overlay.querySelectorAll("[data-lab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const selectedLab = btn.getAttribute("data-lab");
+      overlay.classList.add("hidden");
+
+      if (selectedLab === "sb-tek-705") {
+        const transformerBtn = Array.from(document.querySelectorAll("button")).find(
+          (el) => el.textContent && el.textContent.includes("Transformer Only")
+        );
+        if (transformerBtn) transformerBtn.click();
+      }
+    });
+  });
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const overlay = document.getElementById("lab-selector-overlay");
+  if (!overlay) return;
+
+  const panes = Array.from(overlay.querySelectorAll(".cl-wizard-pane"));
+  const navItems = Array.from(overlay.querySelectorAll(".cl-step-nav-item"));
+  const counter = document.getElementById("cl-step-counter");
+  const prevBtn = document.getElementById("cl-wizard-prev");
+  const nextBtn = document.getElementById("cl-wizard-next");
+  const finishBtn = document.getElementById("cl-wizard-finish");
+  const skipBtn = document.getElementById("cl-wizard-cancel");
+  const labChoiceBtn = document.getElementById("cl-select-sb705");
+
+  let step = 0;
+  let chosenLab = "sb-tek-705";
+
+  function updateWizard() {
+    panes.forEach((pane, idx) => pane.classList.toggle("active", idx === step));
+    navItems.forEach((item, idx) => {
+      item.classList.toggle("active", idx === step);
+      item.classList.toggle("completed", idx < step);
+    });
+    if (counter) counter.textContent = String(step + 1);
+    if (prevBtn) prevBtn.disabled = step === 0;
+
+    const isLast = step === panes.length - 1;
+    if (nextBtn) nextBtn.style.display = isLast ? "none" : "inline-block";
+    if (finishBtn) finishBtn.style.display = isLast ? "inline-block" : "none";
+  }
+
+  function launchSelectedLab() {
+    overlay.classList.add("hidden");
+    if (chosenLab === "sb-tek-705") {
+      const transformerBtn = Array.from(document.querySelectorAll("button")).find(
+        (el) => el.textContent && el.textContent.includes("Transformer Only")
+      );
+      if (transformerBtn) transformerBtn.click();
+    }
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener("click", () => {
+      if (step > 0) {
+        step -= 1;
+        updateWizard();
+      }
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener("click", () => {
+      if (step < panes.length - 1) {
+        step += 1;
+        updateWizard();
+      }
+    });
+  }
+
+  if (labChoiceBtn) {
+    labChoiceBtn.addEventListener("click", () => {
+      chosenLab = labChoiceBtn.getAttribute("data-lab") || "sb-tek-705";
+      labChoiceBtn.classList.add("selected");
+    });
+  }
+
+  if (finishBtn) finishBtn.addEventListener("click", launchSelectedLab);
+  if (skipBtn) skipBtn.addEventListener("click", launchSelectedLab);
+
+  updateWizard();
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const saveBtn = document.getElementById("cl-save-exp-btn");
+  const loadBtn = document.getElementById("cl-load-exp-btn");
+  const fileInput = document.getElementById("cl-load-file-input");
+  const aiToggleBtn = document.getElementById("cl-ai-toggle-btn");
+  const aiPanel = document.getElementById("cl-ai-panel");
+  const aiClose = document.getElementById("cl-ai-close");
+  const aiForm = document.getElementById("cl-ai-form");
+  const aiInput = document.getElementById("cl-ai-input");
+  const aiLog = document.getElementById("cl-ai-log");
+
+  function appendAiMessage(text) {
+    if (!aiLog) return;
+    const div = document.createElement("div");
+    div.className = "cl-ai-msg";
+    div.innerHTML = text;
+    aiLog.appendChild(div);
+    aiLog.scrollTop = aiLog.scrollHeight;
+  }
+
+  function captureLabState() {
+    const inputs = {};
+    document.querySelectorAll("input, select").forEach((el, idx) => {
+      if (el.id === "cl-ai-input" || el.type === "file") return;
+      const key = el.id || el.name || `field_${idx}`;
+      inputs[key] = el.type === "checkbox" || el.type === "radio" ? el.checked : el.value;
+    });
+    return {
+      app: "CoreLab Electrical",
+      savedAt: new Date().toISOString(),
+      inputs,
+    };
+  }
+
+  function restoreLabState(state) {
+    if (!state || !state.inputs) return;
+    document.querySelectorAll("input, select").forEach((el, idx) => {
+      if (el.id === "cl-ai-input" || el.type === "file") return;
+      const key = el.id || el.name || `field_${idx}`;
+      if (!(key in state.inputs)) return;
+      if (el.type === "checkbox" || el.type === "radio") {
+        el.checked = Boolean(state.inputs[key]);
+      } else {
+        el.value = state.inputs[key];
+      }
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+
+  if (saveBtn) {
+    saveBtn.addEventListener("click", () => {
+      const data = captureLabState();
+      localStorage.setItem("corelab_saved_experiment", JSON.stringify(data));
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `corelab-experiment-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      appendAiMessage("Experiment saved (downloaded as JSON and cached in browser storage).");
+    });
+  }
+
+  if (loadBtn && fileInput) {
+    loadBtn.addEventListener("click", () => {
+      const cached = localStorage.getItem("corelab_saved_experiment");
+      if (cached) {
+        restoreLabState(JSON.parse(cached));
+        appendAiMessage("Loaded the latest saved experiment. Select a JSON file to load another saved run.");
+      }
+      fileInput.click();
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          restoreLabState(JSON.parse(String(reader.result)));
+          appendAiMessage(`Loaded experiment from <strong>${file.name}</strong>.`);
+        } catch {
+          appendAiMessage("Invalid CoreLab JSON experiment file.");
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  function executeLabAiCommand(rawCmd) {
+    const cmd = rawCmd.toLowerCase().trim();
+    const presetSelect = document.querySelector("select");
+    const allButtons = Array.from(document.querySelectorAll("button"));
+
+    if (cmd.includes("occ") || cmd.includes("open circuit")) {
+      const tfBtn = allButtons.find((b) => b.textContent && b.textContent.includes("Transformer Only"));
+      if (tfBtn) tfBtn.click();
+
+      if (presetSelect) {
+        const occOpt = Array.from(presetSelect.options).find(
+          (o) => o.text.toLowerCase().includes("open") || o.text.toLowerCase().includes("occ")
+        );
+        if (occOpt) {
+          presetSelect.value = occOpt.value;
+          presetSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      }
+      appendAiMessage(
+        "<strong>OCC Test (Open-Circuit Test) Ready:</strong><br/>1. Switched to the Transformer bench.<br/>2. Prepared for no-load current (I0) and core loss (W0) measurement with rated voltage applied on the LV side and HV side open."
+      );
+      return;
+    }
+
+    if (cmd.includes("sc") || cmd.includes("short circuit")) {
+      const tfBtn = allButtons.find((b) => b.textContent && b.textContent.includes("Transformer Only"));
+      if (tfBtn) tfBtn.click();
+
+      if (presetSelect) {
+        const scOpt = Array.from(presetSelect.options).find(
+          (o) => o.text.toLowerCase().includes("short") || o.text.toLowerCase().includes("sc")
+        );
+        if (scOpt) {
+          presetSelect.value = scOpt.value;
+          presetSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      }
+      appendAiMessage(
+        "<strong>SC Test (Short-Circuit Test) Ready:</strong><br/>Prepared for copper loss and equivalent impedance measurement with LV shorted and reduced voltage on HV."
+      );
+      return;
+    }
+
+    if (cmd.includes("dol") || cmd.includes("motor")) {
+      const motorBtn = allButtons.find((b) => b.textContent && b.textContent.includes("Motor & Starters"));
+      if (motorBtn) motorBtn.click();
+      appendAiMessage("<strong>3-Phase Motor & DOL Starter</strong> বেঞ্চ সক্রিয় করা হয়েছে।");
+      return;
+    }
+
+    if (cmd.includes("reset") || cmd.includes("clear")) {
+      const clearBtn = allButtons.find((b) => b.textContent && b.textContent.includes("Clear Wires"));
+      if (clearBtn) clearBtn.click();
+      appendAiMessage("Cleared patch cords and reset bench state.");
+      return;
+    }
+
+    appendAiMessage(
+      "Try commands like <strong>OCC Test</strong>, <strong>SC Test</strong>, <strong>DOL Motor</strong>, or <strong>Reset Lab</strong>."
+    );
+  }
+
+  if (aiToggleBtn && aiPanel) {
+    aiToggleBtn.addEventListener("click", () => aiPanel.classList.toggle("open"));
+  }
+  if (aiClose && aiPanel) {
+    aiClose.addEventListener("click", () => aiPanel.classList.remove("open"));
+  }
+
+  document.querySelectorAll("[data-ai-cmd]").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const cmd = chip.getAttribute("data-ai-cmd") || "";
+      appendAiMessage(`<em>You:</em> ${cmd}`);
+      executeLabAiCommand(cmd);
+    });
+  });
+
+  if (aiForm && aiInput) {
+    aiForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = aiInput.value.trim();
+      if (!text) return;
+      appendAiMessage(`<em>You:</em> ${text}`);
+      aiInput.value = "";
+      executeLabAiCommand(text);
+    });
+  }
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const overlay = document.getElementById("lab-selector-overlay");
+  if (!overlay) return;
+
+  const panes = Array.from(overlay.querySelectorAll(".cl-wizard-pane"));
+  const navItems = Array.from(overlay.querySelectorAll(".cl-step-nav-item"));
+  const counter = document.getElementById("cl-step-counter");
+  const prevBtn = document.getElementById("cl-wizard-prev");
+  const nextBtn = document.getElementById("cl-wizard-next");
+  const finishBtn = document.getElementById("cl-wizard-finish");
+  const skipBtn = document.getElementById("cl-wizard-cancel");
+  const labCards = Array.from(overlay.querySelectorAll(".cl-lab-choice[data-lab]"));
+
+  let selectedLab = "sb-tek-705";
+
+  function goToLabHubStep() {
+    const lastIdx = panes.length - 1;
+    if (lastIdx < 0) return;
+    panes.forEach((pane, idx) => pane.classList.toggle("active", idx === lastIdx));
+    navItems.forEach((item, idx) => {
+      item.classList.toggle("active", idx === lastIdx);
+      item.classList.toggle("completed", idx < lastIdx);
+    });
+    if (counter) counter.textContent = String(lastIdx + 1);
+    if (prevBtn) prevBtn.disabled = false;
+    if (nextBtn) nextBtn.style.display = "none";
+    if (finishBtn) finishBtn.style.display = "inline-block";
+  }
+
+  if (skipBtn) {
+    skipBtn.addEventListener("click", (e) => {
+      e.stopImmediatePropagation();
+      goToLabHubStep();
+    }, true);
+  }
+
+  labCards.forEach((card) => {
+    card.addEventListener("click", () => {
+      labCards.forEach((c) => c.classList.remove("selected"));
+      card.classList.add("selected");
+      selectedLab = card.getAttribute("data-lab") || "sb-tek-705";
+    });
+  });
+
+  if (finishBtn) {
+    finishBtn.addEventListener("click", () => {
+      overlay.classList.add("hidden");
+      if (selectedLab === "sb-tek-705") {
+        const tfBtn = Array.from(document.querySelectorAll("button")).find(
+          (el) => el.textContent && el.textContent.includes("Transformer Only")
+        );
+        if (tfBtn) tfBtn.click();
+      }
+    });
+  }
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const aiForm = document.getElementById("cl-ai-form");
+  const aiInput = document.getElementById("cl-ai-input");
+  const aiLog = document.getElementById("cl-ai-log");
+  if (!aiForm || !aiInput || !aiLog) return;
+
+  function logBot(html) {
+    const item = document.createElement("div");
+    item.className = "cl-ai-msg";
+    item.innerHTML = html;
+    aiLog.appendChild(item);
+    aiLog.scrollTop = aiLog.scrollHeight;
+  }
+
+  function applyVoltageToControls(targetVal, rawText) {
+    let appliedCount = 0;
+    const controls = Array.from(document.querySelectorAll("input, select"));
+
+    controls.forEach((el) => {
+      if (el.id === "cl-ai-input" || el.type === "file") return;
+      const meta = `${el.id || ""} ${el.name || ""} ${el.getAttribute("aria-label") || ""} ${el.parentElement ? el.parentElement.textContent : ""}`.toLowerCase();
+
+      const looksLikeVoltageOrVariac =
+        meta.includes("volt") ||
+        meta.includes("variac") ||
+        meta.includes("supply") ||
+        meta.includes("240v") ||
+        meta.includes("380") ||
+        meta.includes("110") ||
+        el.type === "range";
+
+      if (!looksLikeVoltageOrVariac) return;
+
+      if (el.type === "range" || el.type === "number") {
+        const min = Number(el.min || 0);
+        const max = Number(el.max || 415);
+        let nextVal = Number(targetVal);
+
+        if (rawText.includes("%") && max > 0) {
+          nextVal = (Number(targetVal) / 100) * max;
+        }
+        nextVal = Math.max(min, Math.min(max, nextVal));
+        el.value = String(Math.round(nextVal * 10) / 10);
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+        appliedCount += 1;
+      } else if (el.tagName === "SELECT") {
+        const matchOpt = Array.from(el.options).find(
+          (o) => o.text.includes(String(targetVal)) || o.value.includes(String(targetVal))
+        );
+        if (matchOpt) {
+          el.value = matchOpt.value;
+          el.dispatchEvent(new Event("change", { bubbles: true }));
+          appliedCount += 1;
+        }
+      }
+    });
+
+    return appliedCount;
+  }
+
+  function runRampSequence(startV, endV, text) {
+    const steps = 6;
+    const delta = (endV - startV) / steps;
+    let currentStep = 0;
+
+    logBot(
+      `<strong>Voltage Sweep Configured:</strong> Ramping from <strong>${startV}V</strong> to <strong>${endV}V</strong>...`
+    );
+
+    const timer = setInterval(() => {
+      currentStep += 1;
+      const val = currentStep === steps ? endV : startV + delta * currentStep;
+      applyVoltageToControls(val, text);
+      if (currentStep >= steps) {
+        clearInterval(timer);
+        logBot(`<strong>Sweep Complete:</strong> Bench set to <strong>${endV}V</strong>.`);
+      }
+    }, 220);
+  }
+
+  function smartTransformerPromptHandler(rawPrompt) {
+    const q = rawPrompt.trim();
+    const lower = q.toLowerCase();
+
+    const tfBtn = Array.from(document.querySelectorAll("button")).find(
+      (b) => b.textContent && b.textContent.includes("Transformer Only")
+    );
+    if (tfBtn && (lower.includes("transformer") || lower.includes("occ") || lower.includes("sc") || lower.includes("ratio") || lower.includes("polarity") || lower.includes("110") || lower.includes("380"))) {
+      tfBtn.click();
+    }
+
+    const rangeMatch = lower.match(/(\d+(?:\.\d+)?)\s*(?:v|volt)?\s*(?:to|-|>|->)\s*(\d+(?:\.\d+)?)\s*(?:v|volt)?/);
+    if (rangeMatch) {
+      const vStart = parseFloat(rangeMatch[1]);
+      const vEnd = parseFloat(rangeMatch[2]);
+      runRampSequence(vStart, vEnd, lower);
+      return;
+    }
+
+    const singleNumMatch = lower.match(/(?:set|to|at|apply)?\s*(\d+(?:\.\d+)?)\s*(?:v|volt|%)/);
+    if (singleNumMatch) {
+      const val = parseFloat(singleNumMatch[1]);
+      const count = applyVoltageToControls(val, lower);
+      logBot(
+        `<strong>Target Set (${val}${lower.includes("%") ? "%" : "V"}):</strong> Updated <strong>${count}</strong> matching voltage/bench control(s).`
+      );
+      return;
+    }
+
+    if (lower.includes("ratio") || lower.includes("turns")) {
+      logBot(
+        "<strong>Turns Ratio Test Ready:</strong> Apply a known low AC voltage on one winding and measure primary/secondary induced voltages (a = V₁ / V₂ = N₁ / N₂)."
+      );
+      return;
+    }
+
+    if (lower.includes("polarity")) {
+      logBot(
+        "<strong>Polarity Test Ready:</strong> Jumper adjacent HV and LV terminals, apply low AC test excitation, and compare V_cross against |V_HV − V_LV| (additive vs. subtractive)."
+      );
+      return;
+    }
+
+    if (lower.includes("load")) {
+      logBot(
+        "<strong>Transformer Load Test Ready:</strong> Switch to Transformer mode, energize rated primary voltage, and step resistive/inductive/capacitive loads while tracking regulation and efficiency."
+      );
+    }
+  }
+
+  aiForm.addEventListener(
+    "submit",
+    (e) => {
+      const val = aiInput.value.trim();
+      if (!val) return;
+      setTimeout(() => smartTransformerPromptHandler(val), 40);
+    },
+    true
+  );
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const EQUIVALENT_CIRCUITS = {
+    "1": { name: "Transformer Open-Circuit Test (DL 30103)", supply: "LV Side Rated AC, HV Open", branch: "Shunt Rc || jXm (Core Loss & Magnetizing)", formula: "Rc = V0^2 / P0, Xm = V0 / Iu" },
+    "2": { name: "Transformer Short-Circuit Test (DL 30103)", supply: "HV Side Low AC (Rated I), LV Shorted", branch: "Series Req + jXeq (Copper Loss & Leakage)", formula: "Req = Psc / Isc^2, Zeq = Vsc / Isc" },
+    "3": { name: "Transformer Voltage Regulation / Load Test (DL 30103)", supply: "Primary Rated AC + Variable Load", branch: "Full T/Cantilever Model (Req, Xeq, Rc, Xm)", formula: "VR% = ((V_nl - V_fl) / V_fl) * 100" },
+    "4": { name: "3-Phase Open-Delta (V-V) Connection (DL 30100)", supply: "3-Phase Supply via 2 Transformers", branch: "Two-Leg V-V Equivalent (86.6% Rating)", formula: "S_vv = sqrt(3) * V_L * I_L (0.866 * S_delta)" },
+    "5": { name: "3-Phase Star-Star (Y-Y) Transformer (DL 30100)", supply: "3-Phase Y Primary & Y Secondary", branch: "Per-Phase Equivalent (Vph = VLL / sqrt(3))", formula: "a_phase = V1_ph / V2_ph" },
+    "6": { name: "Autotransformer 220V to 380V Step-Up (DL 30103)", supply: "220V Input -> 380V Step-Up Output", branch: "Common + Series Winding Autotransformer Model", formula: "I_series = I_load * (1 - 1/a)" },
+    "7": { name: "AC Variable Supply + R/L Load Bank", supply: "Variable AC Source + R/L Load", branch: "Series/Parallel R + jwL Impedance", formula: "Z = R + j*2*pi*f*L, pf = cos(atan(wL/R))" },
+    "8": { name: "DC Variable Supply + Resistive Load Bank", supply: "Variable DC Source + Resistive Load", branch: "DC Source + Internal R + R_load (XL = 0)", formula: "I_dc = V_dc / (R_int + R_load)" },
+    "9": { name: "Synchronizing Lamp Check", supply: "Two AC Sources / Busbars", branch: "Differential Voltage Lamp Loop |Va - Vb|", formula: "V_lamp = |V_source1 - V_source2|" },
+    "10": { name: "Transformer Winding Test (DL 30103)", supply: "Isolated Primary / Secondary Windings", branch: "Lumped Winding Rw + jwLw Check", formula: "R_dc = V_dc / I_dc" },
+    "winding resistances": { name: "Winding Resistances (1-Ph Transformer)", supply: "Low DC Excitation", branch: "Pure Resistive Winding Branch (Rw)", formula: "R_winding = V_dc / I_dc" },
+    "oc & sc tests": { name: "OC & SC Tests (1-Ph Transformer)", supply: "Sequential LV-OC & HV-SC", branch: "Combined Shunt (Rc, Xm) + Series (Req, Xeq)", formula: "Xeq = sqrt(Zeq^2 - Req^2)" },
+    "load & voltage regulation": { name: "Load & Voltage Regulation (R, L, C)", supply: "Rated AC + R / L / C Load", branch: "Series Req, Xeq with PF Angle theta", formula: "VR% = I*(Req*cos(th) +- Xeq*sin(th)) / V_rated * 100" },
+    "3-ph connections": { name: "3-Ph Connections, Polarity & Turns Ratio", supply: "3-Phase Source", branch: "Phasor & Turns Ratio (a = N1/N2) Network", formula: "a = V1_ph / V2_ph" },
+    "open-delta": { name: "Open-Delta (V-V) & De-rating (3-Ph Bank)", supply: "2-Transformer Open-Delta Bank", branch: "De-rated 2-Branch V-V Equivalent", formula: "Derating Factor = sqrt(3) / 2 = 0.866" },
+    "synchronous generator": { name: "3-Ph Synchronous Generator Load & VR", supply: "Prime Mover + Field Excitation", branch: "Per-Phase Ea = Vt + Ia*(Ra + jXs)", formula: "VR% = ((|Ea| - |Vt|) / |Vt|) * 100" },
+    "synchronous motor": { name: "3-Ph Synchronous Motor V & Inverted-V Curves", supply: "3-Ph AC + Variable Field If", branch: "Per-Phase Ia = (Ea - Vt) / (Ra + jXs)", formula: "V-Curve: Ia vs If | Inv-V: PF vs If" }
+  };
+
+  window.CoreLabEquivalentCircuits = EQUIVALENT_CIRCUITS;
+
+  const selectEl = document.querySelector("select");
+  if (!selectEl) return;
+
+  let eqBox = document.getElementById("cl-eq-circuit-banner");
+  if (!eqBox) {
+    eqBox = document.createElement("div");
+    eqBox.id = "cl-eq-circuit-banner";
+    eqBox.style.cssText =
+      "margin:10px auto;max-width:960px;padding:12px 16px;border-radius:10px;background:#18202c;border:1px solid #334155;color:#f8fafc;font-size:12.5px;line-height:1.5;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;";
+    selectEl.insertAdjacentElement("afterend", eqBox);
+  }
+
+  function renderEquivalentForSelection() {
+    const text = (selectEl.options[selectEl.selectedIndex]?.text || "").toLowerCase();
+    const numMatch = text.match(/^\s*\d*\s*[.)-]?\s*(\d+)\b/);
+    let entry = null;
+
+    if (numMatch && EQUIVALENT_CIRCUITS[numMatch[1]]) {
+      entry = EQUIVALENT_CIRCUITS[numMatch[1]];
+    } else {
+      const key = Object.keys(EQUIVALENT_CIRCUITS).find((k) => isNaN(Number(k)) && text.includes(k));
+      if (key) entry = EQUIVALENT_CIRCUITS[key];
+    }
+
+    if (!entry) {
+      eqBox.innerHTML = "<span><strong>Equivalent Circuit:</strong> Select a test from the list to view its exact equivalent circuit model.</span>";
+      return;
+    }
+
+    eqBox.innerHTML = `
+      <div>
+        <div style="color:#38bdf8;font-weight:700;">${entry.name}</div>
+        <div><strong>Equivalent Model:</strong> ${entry.branch} &nbsp;|&nbsp; <strong>Connection:</strong> ${entry.supply}</div>
+      </div>
+      <div style="font-family:monospace;background:#0f172a;padding:6px 10px;border-radius:6px;border:1px solid #263349;color:#fbbf24;">
+        ${entry.formula}
+      </div>
+    `;
+  }
+
+  selectEl.addEventListener("change", renderEquivalentForSelection);
+  renderEquivalentForSelection();
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const overlay = document.getElementById("lab-selector-overlay");
+  if (!overlay || document.getElementById("cl-return-home-btn")) return;
+
+  const homeBtn = document.createElement("button");
+  homeBtn.type = "button";
+  homeBtn.id = "cl-return-home-btn";
+  homeBtn.className = "cl-home-btn";
+  homeBtn.textContent = "Home / Labs";
+
+  homeBtn.addEventListener("click", () => {
+    overlay.classList.remove("hidden");
+
+    const panes = Array.from(overlay.querySelectorAll(".cl-wizard-pane"));
+    const navItems = Array.from(overlay.querySelectorAll(".cl-step-nav-item"));
+    const counter = document.getElementById("cl-step-counter");
+    const prevBtn = document.getElementById("cl-wizard-prev");
+    const nextBtn = document.getElementById("cl-wizard-next");
+    const finishBtn = document.getElementById("cl-wizard-finish");
+
+    const hubIdx = panes.length - 1;
+    if (hubIdx >= 0) {
+      panes.forEach((pane, idx) => pane.classList.toggle("active", idx === hubIdx));
+      navItems.forEach((item, idx) => {
+        item.classList.toggle("active", idx === hubIdx);
+        item.classList.toggle("completed", idx < hubIdx);
+      });
+      if (counter) counter.textContent = String(hubIdx + 1);
+      if (prevBtn) prevBtn.disabled = hubIdx === 0;
+      if (nextBtn) nextBtn.style.display = "none";
+      if (finishBtn) finishBtn.style.display = "inline-block";
+    }
+  });
+
+  const badgeTarget = Array.from(document.querySelectorAll("span, div, a, button")).find(
+    (el) => el.childElementCount === 0 && el.textContent && el.textContent.includes("SB-705 + DE LORENZO")
+  );
+
+  if (badgeTarget && badgeTarget.parentElement) {
+    badgeTarget.insertAdjacentElement("afterend", homeBtn);
+  } else {
+    homeBtn.style.position = "fixed";
+    homeBtn.style.top = "10px";
+    homeBtn.style.left = "240px";
+    homeBtn.style.zIndex = "9400";
+    document.body.appendChild(homeBtn);
+  }
+});
+
+
+/* === CoreLab Wizard Step Navigation Fix (Step 1 <-> Step 2 <-> Step 3) === */
+(function initCoreLabWizardFix() {
+  function setupWizard() {
+    const overlay = document.getElementById("lab-selector-overlay");
+    if (!overlay) return;
+
+    const panes = Array.from(overlay.querySelectorAll(".cl-wizard-pane"));
+    const navItems = Array.from(overlay.querySelectorAll(".cl-step-nav-item"));
+    const counter = document.getElementById("cl-step-counter");
+    const prevBtn = document.getElementById("cl-wizard-prev");
+    const nextBtn = document.getElementById("cl-wizard-next");
+    const finishBtn = document.getElementById("cl-wizard-finish");
+    const skipBtn = document.getElementById("cl-wizard-cancel");
+
+    if (!panes.length) return;
+
+    let currentStep = 0;
+    const activeIdx = panes.findIndex((p) => p.classList.contains("active"));
+    if (activeIdx >= 0) currentStep = activeIdx;
+
+    function renderStep(stepIndex) {
+      const maxIdx = panes.length - 1;
+      currentStep = Math.max(0, Math.min(maxIdx, stepIndex));
+
+      panes.forEach((pane, idx) => {
+        const isMatch = idx === currentStep;
+        pane.classList.toggle("active", isMatch);
+        pane.style.display = isMatch ? "block" : "none";
+      });
+
+      navItems.forEach((item, idx) => {
+        item.classList.toggle("active", idx === currentStep);
+        item.classList.toggle("completed", idx < currentStep);
+      });
+
+      if (counter) {
+        counter.textContent = String(currentStep + 1);
+      }
+
+      if (prevBtn) {
+        prevBtn.disabled = currentStep === 0;
+      }
+
+      if (currentStep === maxIdx) {
+        if (nextBtn) nextBtn.style.display = "none";
+        if (finishBtn) finishBtn.style.display = "inline-block";
+      } else {
+        if (nextBtn) nextBtn.style.display = "inline-block";
+        if (finishBtn) finishBtn.style.display = "none";
+      }
+    }
+
+    navItems.forEach((item, idx) => {
+      const attrStep = Number(item.getAttribute("data-nav-step"));
+      const targetIdx = Number.isFinite(attrStep) ? attrStep : idx;
+      item.style.cursor = "pointer";
+      item.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        renderStep(targetIdx);
+      });
+    });
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        renderStep(currentStep + 1);
+      });
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        renderStep(currentStep - 1);
+      });
+    }
+
+    if (skipBtn) {
+      skipBtn.addEventListener(
+        "click",
+        (e) => {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          renderStep(panes.length - 1);
+        },
+        true
+      );
+    }
+
+    renderStep(currentStep);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setupWizard);
+  } else {
+    setupWizard();
+  }
+})();
+
+document.addEventListener("click", function (e) {
+  const nextBtn = e.target.closest("#cl-wizard-next, [data-wizard-next], .wizard-next-btn, button");
+  if (!nextBtn) return;
+  const text = (nextBtn.textContent || "").trim().toLowerCase();
+  if (text.includes("next")) {
+    const steps = Array.from(document.querySelectorAll("[data-wizard-step], .wizard-step, .cl-step"));
+    const idx = steps.findIndex((el) => el.classList.contains("active") || el.style.display === "block");
+    if (steps.length > 1 && idx >= 0 && idx < steps.length - 1) {
+      e.preventDefault();
+      steps[idx].classList.remove("active");
+      steps[idx].style.display = "none";
+      steps[idx + 1].classList.add("active");
+      steps[idx + 1].style.display = "block";
+    }
+  }
+});
